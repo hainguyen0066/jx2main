@@ -1,0 +1,245 @@
+/* account-profile.js — inline edit + phone OTP for /tai-khoan */
+(function () {
+    'use strict';
+
+    /* ---- helpers ---- */
+    function csrf() {
+        return document.querySelector('meta[name="csrf-token"]').content;
+    }
+    function showErr(id, msg) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+    function hideErr(id) {
+        var el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.style.display = 'none'; }
+    }
+    function show(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = '';
+    }
+    function hide(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    }
+
+    /* ---- toggle panel ---- */
+    window.accToggleField = function (field) {
+        var panel = document.getElementById('acc-panel-' + field);
+        var row   = document.querySelector('[data-field="' + field + '"]');
+        if (!panel || !row) return;
+        var isOpen = (panel.style.display !== 'none' && panel.style.display !== '');
+
+        // close all panels first
+        document.querySelectorAll('.acc-field__panel').forEach(function (p) {
+            p.style.display = 'none';
+        });
+        document.querySelectorAll('.acc-field--editable').forEach(function (r) {
+            r.classList.remove('open');
+        });
+
+        if (!isOpen) {
+            panel.style.display = 'block';
+            row.classList.add('open');
+        }
+    };
+
+    window.accClosePanel = function (field) {
+        var panel = document.getElementById('acc-panel-' + field);
+        var row   = document.querySelector('[data-field="' + field + '"]');
+        if (panel) panel.style.display = 'none';
+        if (row) row.classList.remove('open');
+    };
+
+    /* ---- save a simple field (name/birthday/gender/email) ---- */
+    window.accSaveField = function (field) {
+        var input = document.getElementById('acc-input-' + field);
+        if (!input) return;
+        var value = input.value;
+        hideErr('acc-err-' + field);
+
+        var btn = document.getElementById('acc-save-' + field);
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+
+        fetch(window.ACC_UPDATE_URL, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            body: JSON.stringify({ field: field, value: value }),
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Lưu'; }
+            if (data.success) {
+                var valEl = document.getElementById('acc-val-' + field);
+                if (valEl) {
+                    if (field === 'gender') {
+                        valEl.textContent = value === '1' ? 'Nam' : (value === '2' ? 'Nữ' : 'Chưa cập nhật');
+                    } else if (field === 'birthday' && value) {
+                        var parts = value.split('-');
+                        valEl.textContent = parts[2] + '/' + parts[1] + '/' + parts[0];
+                    } else {
+                        valEl.textContent = value || 'Chưa cập nhật';
+                    }
+                }
+                // update dot to green if value set
+                var dotEl = document.querySelector('[data-field="' + field + '"] .acc-field__dot');
+                if (dotEl && value) {
+                    dotEl.className = 'acc-field__dot acc-field__dot--ok';
+                } else if (dotEl && !value) {
+                    dotEl.className = 'acc-field__dot acc-field__dot--bad';
+                }
+                window.accClosePanel(field);
+                accUpdateCompletion();
+            } else {
+                showErr('acc-err-' + field, data.message || 'Có lỗi xảy ra.');
+            }
+        })
+        .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = 'Lưu'; }
+            showErr('acc-err-' + field, 'Có lỗi xảy ra. Vui lòng thử lại.');
+        });
+    };
+
+    /* ---- phone OTP flow ---- */
+    var _phoneOtpTimer = null;
+
+    window.accSendPhoneOtp = function () {
+        var phone = document.getElementById('acc-input-phone').value.trim();
+        hideErr('acc-err-phone');
+
+        var btn = document.getElementById('acc-btn-sendotp');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang gửi...'; }
+
+        fetch(window.ACC_PHONE_OTP_SEND_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            body: JSON.stringify({ phone: phone }),
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Gửi OTP'; }
+            if (data.success) {
+                hide('acc-phone-s1');
+                show('acc-phone-s2');
+                var disp = document.getElementById('acc-phone-display');
+                if (disp) disp.textContent = phone;
+                accOtpCountdown();
+            } else {
+                showErr('acc-err-phone', data.message || 'Không thể gửi OTP.');
+            }
+        })
+        .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = 'Gửi OTP'; }
+            showErr('acc-err-phone', 'Có lỗi xảy ra. Vui lòng thử lại.');
+        });
+    };
+
+    window.accResendOtp = function () {
+        show('acc-phone-s1');
+        hide('acc-phone-s2');
+        hide('acc-btn-resend');
+        hideErr('acc-err-otp');
+        if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
+    };
+
+    function accOtpCountdown() {
+        var secs = 300;
+        var timerEl  = document.getElementById('acc-otp-timer');
+        var resendBtn = document.getElementById('acc-btn-resend');
+        if (resendBtn) resendBtn.style.display = 'none';
+        if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
+
+        function tick() {
+            secs--;
+            if (!timerEl) return;
+            if (secs <= 0) {
+                clearInterval(_phoneOtpTimer);
+                timerEl.textContent = 'OTP đã hết hạn.';
+                if (resendBtn) resendBtn.style.display = 'inline-flex';
+                return;
+            }
+            var m = Math.floor(secs / 60), s = secs % 60;
+            timerEl.textContent = 'OTP hết hạn sau ' + (m > 0 ? m + ':' : '') + (s < 10 ? '0' : '') + s;
+            if (secs <= 60 && resendBtn) resendBtn.style.display = 'inline-flex';
+        }
+        tick();
+        _phoneOtpTimer = setInterval(tick, 1000);
+    }
+
+    window.accVerifyOtp = function () {
+        var phone = document.getElementById('acc-input-phone').value.trim();
+        var otp   = document.getElementById('acc-input-otp').value.trim();
+        hideErr('acc-err-otp');
+
+        var btn = document.getElementById('acc-btn-verify');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang xác minh...'; }
+
+        fetch(window.ACC_PHONE_OTP_VERIFY_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf(),
+            },
+            body: JSON.stringify({ phone: phone, otp: otp }),
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Xác minh'; }
+            if (data.success) {
+                if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
+                var masked = phone.slice(0, 3) + '*****' + phone.slice(-3);
+                var valEl = document.getElementById('acc-val-phone');
+                if (valEl) valEl.textContent = masked;
+                var dotEl = document.querySelector('[data-field="phone"] .acc-field__dot');
+                if (dotEl) dotEl.className = 'acc-field__dot acc-field__dot--ok';
+                window.accClosePanel('phone');
+                accUpdateCompletion();
+                // reset steps for next open
+                show('acc-phone-s1');
+                hide('acc-phone-s2');
+                document.getElementById('acc-input-phone').value = '';
+                document.getElementById('acc-input-otp').value   = '';
+            } else {
+                showErr('acc-err-otp', data.message || 'OTP không đúng.');
+            }
+        })
+        .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = 'Xác minh'; }
+            showErr('acc-err-otp', 'Có lỗi xảy ra. Vui lòng thử lại.');
+        });
+    };
+
+    /* ---- recalculate completion % on the fly ---- */
+    function accUpdateCompletion() {
+        var fields   = ['username', 'name', 'birthday', 'phone', 'email', 'gender'];
+        var filled   = 0;
+        fields.forEach(function (f) {
+            var el = document.getElementById('acc-val-' + f);
+            if (el) {
+                var txt = el.textContent.trim();
+                var empty = ['Chưa có họ tên', 'Chưa có ngày sinh', 'Chưa có số điện thoại', 'Chưa cập nhật', ''];
+                if (txt && empty.indexOf(txt) === -1) filled++;
+            }
+        });
+        var pct = Math.round(filled / fields.length * 100);
+        var textEl  = document.getElementById('acc-pct-text');
+        var circleEl = document.getElementById('acc-pct-circle');
+        var circ = 226.19; // 2*PI*36
+        if (textEl) textEl.textContent = pct + '%';
+        if (circleEl) {
+            var offset = circ - (circ * pct / 100);
+            circleEl.setAttribute('stroke-dashoffset', offset.toFixed(2));
+            var color = pct >= 80 ? '#22c55e' : (pct >= 50 ? '#f59e0b' : '#ef4444');
+            circleEl.setAttribute('stroke', color);
+            if (textEl) textEl.setAttribute('fill', color);
+        }
+    }
+})();

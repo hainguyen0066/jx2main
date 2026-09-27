@@ -1,0 +1,59 @@
+/* ---- Inline edit panels ---- */
+.acc-field--editable { cursor: pointer; }
+.acc-field--editable:hover { background: #fffaf7; }
+.acc-field--editable.open { background: #fffaf7; }
+.acc-field--editable.open .acc-field__dot { transform: scale(1.15); }
+
+.acc-field__panel {
+    background: #f9f6f2;
+    border-bottom: 1px solid #f0ebe3;
+    animation: panelSlide 0.18s ease;
+}
+@keyframes panelSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.acc-inline-panel { padding: 14px 20px; }
+.acc-inline-label { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 8px; }
+.acc-inline-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.acc-inline-input {
+    flex: 1;
+    min-width: 160px;
+    padding: 8px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: #fff;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+.acc-inline-input:focus {
+    outline: none;
+    border-color: #883526;
+    box-shadow: 0 0 0 3px rgba(136,53,38,0.08);
+}
+select.acc-inline-input { cursor: pointer; }
+
+.acc-inline-error {
+    font-size: 11px;
+    color: #ef4444;
+    margin-top: 6px;
+    min-height: 14px;
+    display: none;
+}
+.acc-inline-hint { font-size: 11px; color: #9ca3af; margin-top: 5px; }
+.acc-inline-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+.acc-btn--sm { padding: 7px 16px !important; font-size: 12px !important; }
+
+/* Chevron rotation */
+.acc-field__chevron { transition: transform 0.2s ease; flex-shrink: 0; color: #ccc; }
+.acc-field--editable:hover .acc-field__chevron { color: #aaa; }
+.acc-field--editable.open .acc-field__chevron { transform: rotate(90deg); color: #883526; }
+
+/* Phone OTP step message */
+.acc-otp-msg { font-size: 12px; color: #555; margin: 6px 0 10px; }
+.acc-otp-timer { font-size: 11px; color: #888; }
