@@ -22,8 +22,8 @@
     .bg-detail {
         height: 156vw;
     }
-	
-	
+
+
 }
 
 
@@ -110,8 +110,8 @@
         background: url(../images/bgmb-detail.png) top center no-repeat;
         background-size: contain;
     }
-	
-	 /* ======================================================================
+
+    /* ======================================================================
        VIDEO HERO TRANG CHỦ - RESPONSIVE / MOBILE (màn hình tối đa 1000px)
        HTML và JavaScript tương ứng nằm trong resources/views/frontend/home.blade.php
        ====================================================================== */
@@ -131,6 +131,10 @@
         background-color: #fff8dc;
         -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.25vw, #000 100%);
         mask-image: linear-gradient(180deg, transparent 0, #000 1.25vw, #000 100%);
+    }
+
+    body.bg-detail.home-page::after {
+        display: none;
     }
 
     .figuretop,
@@ -164,7 +168,7 @@
 
     /* KẾT THÚC CSS VIDEO HERO TRANG CHỦ - RESPONSIVE / MOBILE */
 
-   
+
 
     .main-menu .menu-bg {
         background: transparent;
@@ -784,7 +788,7 @@
     }
 
     .bg-detail .wrapper {
-        margin-top: 79vw;
+        margin-top: 75.5vw;
     }
 
     .bg-detail .subtitle {
@@ -857,20 +861,22 @@
         width: 8vw;
         height: 2.25vw;
         width: 18vw;
-        height: 5.25vw;
+        height: 4vw;
     }
-	.label18 {
-			position: absolute;
-			top: 72vw;
-			left: 87vw;
-			width: 10vw;
-	}
-	.tintuc .main-title {
-		font-size: 1em;
-		font-weight: 700;
-		font-family: SVN-Poppins, Helvetica, Arial, sans-serif;
-		text-transform: capitalize;
-	}
+
+    .label18 {
+        position: absolute;
+        top: 70vw;
+        left: 87vw;
+        width: 10vw;
+    }
+
+    .tintuc .main-title {
+        font-size: 1em;
+        font-weight: 700;
+        font-family: SVN-Poppins, Helvetica, Arial, sans-serif;
+        text-transform: capitalize;
+    }
 }
 
 @media (max-width: 640px) {
@@ -893,82 +899,89 @@
     .content-tintuc a {
         font-size: 10px;
     }
-	
-	/* game content bài viết*/
-	.main-title {
-		color: #1a1a1a;
-		font-size: 1em;
-		font-weight: 700;
-		font-family: SVN-Poppins, Helvetica, Arial, sans-serif;
-	}
-	.game-description {
-	  margin-top: 8px;
-	}
-	.game-description div {
-	  max-width: 100%;
-	}
-	/* Không áp vào nội dung CKEditor (.post-content): cỡ chữ/font chọn trong editor phải giữ nguyên. */
-	.game-description *:not(.post-content, .post-content *) {
-		font-family: SVN-Poppins, Helvetica, Arial, sans-serif !important;
-		font-size: 0.875rem !important;
-		overflow-wrap: break-word; /* Ép xuống dòng khi từ quá dài */
-		word-break: break-word;    /* Hỗ trợ tương thích cho các trình duyệt cũ */
-	}
-	.game-description h3:not(.post-content *) {
-	  font-style: normal;
-	  font-weight: 700;
-	  font-size: 1rem !important;
-	}
-	.game-description p:not(.post-content *) {
-	  font-style: normal;
-	  font-weight: 400;
-	  font-size: 0.875em;
-	  
-	}
-	
-	.game-description table {
-		width: 100%;
-	}
 
-	.game-description table td {
-		padding: 8px;
-		border: 1px solid var(--color-table-border);
-		vertical-align: middle;
-	}
+    /* game content bài viết*/
+    .main-title {
+        color: #1a1a1a;
+        font-size: 1em;
+        font-weight: 700;
+        font-family: SVN-Poppins, Helvetica, Arial, sans-serif;
+    }
 
-	.game-description table td img {
-		max-width: 100%;
-		margin: 0 auto 0;
-	}
+    .game-description {
+        margin-top: 8px;
+    }
 
-	.game-description table thead,
-	.game-description table thead tr {
-		background: var(--color-table-head-bg);
-		color: var(--color-table-head-content);
-		font-weight: bold;
-	}
+    .game-description div {
+        max-width: 100%;
+    }
 
-	.game-description table thead th,
-	.game-description table thead th span {
-		color: #5f3416 !important;
-	}
+    /* Không áp vào nội dung CKEditor (.post-content): cỡ chữ/font chọn trong editor phải giữ nguyên. */
+    .game-description *:not(.post-content, .post-content *) {
+        font-family: SVN-Poppins, Helvetica, Arial, sans-serif !important;
+        font-size: 0.875rem !important;
+        overflow-wrap: break-word;
+        /* Ép xuống dòng khi từ quá dài */
+        word-break: break-word;
+        /* Hỗ trợ tương thích cho các trình duyệt cũ */
+    }
 
-	.game-description table thead tr th {
-		padding: 12px;
-		text-align: center;
-		vertical-align: middle;
-		border: 1px solid var(--color-table-border);
-	}
+    .game-description h3:not(.post-content *) {
+        font-style: normal;
+        font-weight: 700;
+        font-size: 1rem !important;
+    }
 
-	.game-description table tbody {
-	}
+    .game-description p:not(.post-content *) {
+        font-style: normal;
+        font-weight: 400;
+        font-size: 0.875em;
 
-	.game-description table tfoot {
-		background: var(--color-table-foot-bg);
-		color: var(--color-table-foot-content);
-	}
-	/* end game content bài viết*/
-	
+    }
+
+    .game-description table {
+        width: 100%;
+    }
+
+    .game-description table td {
+        padding: 8px;
+        border: 1px solid var(--color-table-border);
+        vertical-align: middle;
+    }
+
+    .game-description table td img {
+        max-width: 100%;
+        margin: 0 auto 0;
+    }
+
+    .game-description table thead,
+    .game-description table thead tr {
+        background: var(--color-table-head-bg);
+        color: var(--color-table-head-content);
+        font-weight: bold;
+    }
+
+    .game-description table thead th,
+    .game-description table thead th span {
+        color: #5f3416 !important;
+    }
+
+    .game-description table thead tr th {
+        padding: 12px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid var(--color-table-border);
+    }
+
+    .game-description table tbody {}
+
+    .game-description table tfoot {
+        background: var(--color-table-foot-bg);
+        color: var(--color-table-foot-content);
+    }
+
+    /* end game content bài viết*/
+
 }
 
 @media (max-width: 435px) {
@@ -1016,6 +1029,7 @@
     .footer .social-link {
         font-size: 10px;
     }
+
     .tintuc .search-btn img {
         width: 8vw;
         height: 8vw;
