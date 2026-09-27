@@ -27,12 +27,13 @@
     <title>@yield('title', \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ'))</title>
 
     <!-- Framework core CSS -->
-    <link href="{{ asset('frontend/assets/css/animate.css') }}" rel="stylesheet">
-    <link href="{{ asset('frontend/assets/css/slick.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/animate.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/slick.css') }}" rel="stylesheet">
 
     <!-- Custom CSS -->
-    <link href="{{ asset('frontend/assets/css/style.css') }}" rel="stylesheet">
-    <link href="{{ asset('frontend/assets/css/responsive.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/bottom-nav.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/responsive.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
 
@@ -69,10 +70,10 @@
 
     <!-- ============================ -->
     <!-- script -->
-    <script type="text/javascript" src="{{ asset('frontend/assets/js/wow.min.js') }}"></script>
-    <script src="{{ asset('frontend/assets/js/jquery.min.js') }}"></script>
-    <script src="{{ asset('frontend/assets/js/slick.min.js') }}"></script>
-    <script src="{{ asset('frontend/assets/js/main.js') }}"></script>
+    <script type="text/javascript" src="{{ asset_v('frontend/assets/js/wow.min.js') }}"></script>
+    <script src="{{ asset_v('frontend/assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset_v('frontend/assets/js/slick.min.js') }}"></script>
+    <script src="{{ asset_v('frontend/assets/js/main.js') }}"></script>
     @stack('scripts')
 </body>
 

@@ -7,6 +7,23 @@
     $socialFanpage = \App\Models\Setting::get('social_fanpage') ?: '#';
     $socialYoutube = \App\Models\Setting::get('social_youtube') ?: '#';
     $socialZalo = \App\Models\Setting::get('social_zalo') ?: '#';
+
+    // Menu "Cộng đồng": setting community_links, mỗi dòng "Tên | https://link" (admin > Cấu hình > Mạng xã hội).
+    // Trống => dùng Fanpage + Zalo OA. Chỉ nhận link http(s).
+    $communityLinks = [];
+    foreach (preg_split('/\R/', (string) \App\Models\Setting::get('community_links', '')) as $line) {
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (count($parts) === 2 && $parts[0] !== '' && preg_match('#^https?://#i', $parts[1])) {
+            $communityLinks[] = ['label' => $parts[0], 'url' => $parts[1]];
+        }
+    }
+    if ($communityLinks === []) {
+        foreach (['Fanpage' => $socialFanpage, 'Nhóm Zalo' => $socialZalo] as $label => $url) {
+            if ($url !== '#') {
+                $communityLinks[] = ['label' => $label, 'url' => $url];
+            }
+        }
+    }
     $depositEnabled = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'deposit_enabled')->value('value') === '1';
     $fe = fn (string $path) => asset('frontend/assets/' . $path);
 @endphp
@@ -105,9 +122,19 @@
                     <img src="{{ $fe('images/menu-napthe.png') }}" style="transform: translateX(0.75vw);">
                 </a></li>
             @endif
-            <li><a href="{{ $socialZalo }}" target="_blank" rel="noopener">
+            <li class="menutop-has-dd">
+                <a href="{{ $communityLinks[0]['url'] ?? $socialZalo }}" target="_blank" rel="noopener" aria-haspopup="true">
                     <img src="{{ $fe('images/menu-congdong.png') }}" style="transform: translateX(1vw);">
-                </a></li>
+                </a>
+                @if (count($communityLinks) > 0)
+                    {{-- Dropdown hiện khi hover/focus (CSS .menutop-dd trong style.css) --}}
+                    <ul class="menutop-dd" role="menu">
+                        @foreach ($communityLinks as $link)
+                            <li role="none"><a role="menuitem" href="{{ $link['url'] }}" target="_blank" rel="noopener">{{ $link['label'] }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </li>
             <li><a href="{{ $socialFanpage }}" target="_blank" rel="noopener">
                     <img src="{{ $fe('images/menu-hotro.png') }}" style="transform: translateX(2.15vw);">
                 </a></li>
@@ -152,8 +179,18 @@
                     <a href="{{ route('deposit.create') }}">{!! $mbIcon('M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z') !!}<span>Nạp thẻ</span></a>
                 </li>
                 @endif
-                <li>
-                    <a href="{{ $socialFanpage }}" target="_blank" rel="noopener">{!! $mbIcon('M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z') !!}<span>Cộng đồng</span></a>
+                <li class="mb-has-sub">
+                    @if (count($communityLinks) > 1)
+                        {{-- Chạm để mở danh sách con (script cuối file) --}}
+                        <a href="javascript:void(0);" class="mb-sub-toggle" aria-expanded="false">{!! $mbIcon('M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z') !!}<span>Cộng đồng</span><svg class="mb-sub-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></a>
+                        <ul class="mb-sub">
+                            @foreach ($communityLinks as $link)
+                                <li><a href="{{ $link['url'] }}" target="_blank" rel="noopener">{{ $link['label'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <a href="{{ $communityLinks[0]['url'] ?? $socialFanpage }}" target="_blank" rel="noopener">{!! $mbIcon('M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z') !!}<span>Cộng đồng</span></a>
+                    @endif
                 </li>
                 <li>
                     <a href="{{ $socialFanpage }}" target="_blank" rel="noopener">{!! $mbIcon('M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z') !!}<span>Hỗ trợ</span></a>
@@ -162,3 +199,17 @@
         </div>
     </div>
 </div>
+
+<script>
+// Menu mobile: chạm "Cộng đồng" để mở/đóng danh sách con.
+document.querySelectorAll('.mb-sub-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var li = btn.closest('.mb-has-sub');
+        var open = li.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var panel = btn.closest('.menu-right');
+        if (panel) panel.classList.toggle('sub-open', open); // khung menu cao cố định: cho giãn khi mở
+    });
+});
+</script>

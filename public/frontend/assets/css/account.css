@@ -943,3 +943,75 @@ html, body.acc-body { margin: 0; padding: 0; background: #f0f0f0; font-family: -
     /* Table */
     .acc-table th, .acc-table td { padding: 8px 10px; font-size: 12px; }
 }
+
+/* ---- Ví KPoint trên trang tổng quan tài khoản (frontend/account/index.blade.php) ---- */
+.acc-wallet {
+    margin: 0 20px 4px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #fff8f0 0%, #fdf0dc 100%);
+    border: 1px solid #efd9b4;
+    border-left: 4px solid #d4af37;
+    border-radius: 12px;
+}
+.acc-wallet__coin {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #fbe7a1 0%, #d4af37 55%, #a8801c 100%);
+    box-shadow: 0 2px 6px rgba(168,128,28,.35), inset 0 -2px 0 rgba(0,0,0,.12);
+    color: #5a3200;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -.02em;
+}
+.acc-wallet__info { flex: 1; min-width: 160px; }
+.acc-wallet__label { font-size: 12px; color: #8a6a3a; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.acc-wallet__amount { font-size: 26px; font-weight: 800; color: #703D00; line-height: 1.15; margin-top: 2px; }
+.acc-wallet__amount small { font-size: 13px; font-weight: 700; color: #a0764a; margin-left: 4px; }
+.acc-wallet__hint { font-size: 12px; color: #8a6a3a; margin-top: 2px; }
+.acc-wallet__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.acc-wbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.acc-wbtn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.acc-wbtn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.acc-wbtn:focus-visible { outline: 2px solid #703D00; outline-offset: 2px; }
+.acc-wbtn--primary {
+    color: #fff;
+    background: linear-gradient(to right, #d9541d, #9a3118);
+    box-shadow: 0 3px 10px rgba(154,49,24,.35), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.acc-wbtn--primary:hover { color: #fff; }
+.acc-wbtn--gold {
+    color: #5a3200;
+    background: linear-gradient(180deg, #fbe39a 0%, #e2b64a 100%);
+    border: 1px solid #c79a2e;
+    box-shadow: 0 3px 10px rgba(199,154,46,.30), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.acc-wbtn--gold:hover { color: #5a3200; }
+@media (max-width: 640px) {
+    .acc-wallet { margin: 0 14px 4px; padding: 14px; }
+    .acc-wallet__amount { font-size: 22px; }
+    .acc-wallet__actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .acc-wallet__actions--single { grid-template-columns: 1fr; }
+    .acc-wbtn { padding: 0 10px; }
+}

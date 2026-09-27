@@ -11,6 +11,11 @@
 @endif
 @section('body-class', 'bg-detail')
 
+@push('styles')
+    <link href="{{ asset_v('frontend/assets/vendor/ckeditor5/ckeditor5-content-43.3.1.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/post-content.css') }}" rel="stylesheet">
+@endpush
+
 @section('content')
     <div class="logo-mb pc"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
     <div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
@@ -26,9 +31,12 @@
                 <main class="content">
                     <h3 class="main-title">{{ $post->title }}</h3>
 
-                    {{-- Nội dung HTML soạn từ TinyMCE trong admin --}}
+                    {{-- Nội dung HTML soạn bằng CKEditor 5 trong admin. .ck-content = class CKEditor dùng cho
+                         style nội dung (ảnh, bảng, cỡ chữ...); .post-content trả lại kiểu chữ mà CSS game reset. --}}
                     <section class="section game-description">
-                        {!! $post->content !!}
+                        <div class="ck-content post-content">
+                            {!! $post->content !!}
+                        </div>
                     </section>
 
                     <p style="opacity:.6; font-size:13px; margin-top:2em;">

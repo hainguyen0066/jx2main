@@ -45,8 +45,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ') }}</title>
     <link rel="shortcut icon" href="{{ $fe('images/avt.png') }}">
-    <link href="{{ $fe('css/account.css') }}" rel="stylesheet">
-    <link href="{{ $fe('css/account-edit.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/account.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/account-edit.css') }}" rel="stylesheet">
+    <link href="{{ asset_v('frontend/assets/css/bottom-nav.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body class="acc-body">
@@ -137,7 +138,8 @@
     </div>
 
 </div>{{-- /.acc-app --}}
-
+{{-- Menu đáy màn hình (chỉ mobile ≤1000px): Tài khoản | Nạp thẻ | Hỗ trợ --}}
+    @include('frontend.partials._bottom_nav')
 <script>
 (function(){
     var toggle  = document.getElementById('accToggle');
@@ -156,7 +158,7 @@ window.ACC_UPDATE_URL          = '{{ route("account.profile.field.update") }}';
 window.ACC_PHONE_OTP_SEND_URL  = '{{ route("account.phone.otp.send") }}';
 window.ACC_PHONE_OTP_VERIFY_URL = '{{ route("account.phone.otp.verify") }}';
 </script>
-<script src="{{ asset('frontend/assets/js/account-profile.js') }}"></script>
+<script src="{{ asset_v('frontend/assets/js/account-profile.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

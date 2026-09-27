@@ -13,6 +13,9 @@
     $offset   = round($circ - ($circ * $completion / 100), 2);
     $pctColor = $completion >= 80 ? '#22c55e' : ($completion >= 50 ? '#f59e0b' : '#ef4444');
     $genderLabel = match((int)$user->gender){ 1=>'Nam', 2=>'Nữ', default=>'Chưa cập nhật' };
+    $kpoint         = (int) ($user->xu_balance ?? 0);
+    $pointPerKnb    = \App\Models\KnbExchange::POINT_PER_KNB;
+    $depositEnabled = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'deposit_enabled')->value('value') === '1';
 @endphp
 
 {{-- User header + completion ring --}}
@@ -33,6 +36,27 @@
                 </svg>
                 <span>{{ $rank }}</span>
             </div>
+        </div>
+    </div>
+    {{-- Ví KPoint: số dư + Nạp KPoint (chỉ khi admin bật nạp) + Đổi KNB --}}
+    <div class="acc-wallet">
+        <div class="acc-wallet__coin" aria-hidden="true">KP</div>
+        <div class="acc-wallet__info">
+            <div class="acc-wallet__label">Số dư KPoint</div>
+            <div class="acc-wallet__amount">{{ number_format($kpoint, 0, ',', '.') }}<small>KPoint</small></div>
+            <div class="acc-wallet__hint">≈ {{ number_format(intdiv($kpoint, $pointPerKnb), 0, ',', '.') }} KNB · tỉ giá {{ $pointPerKnb }} KPoint = 1 KNB</div>
+        </div>
+        <div class="acc-wallet__actions {{ $depositEnabled ? '' : 'acc-wallet__actions--single' }}">
+            @if ($depositEnabled)
+                <a href="{{ route('deposit.create') }}" class="acc-wbtn acc-wbtn--primary">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    Nạp KPoint
+                </a>
+            @endif
+            <a href="{{ route('account.knb.page') }}" class="acc-wbtn acc-wbtn--gold">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                Đổi KNB
+            </a>
         </div>
     </div>
     <div class="acc-completion">

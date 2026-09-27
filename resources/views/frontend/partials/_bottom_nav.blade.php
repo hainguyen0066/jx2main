@@ -2,7 +2,8 @@
     Menu cố định đáy màn hình cho MOBILE (≤ 1000px) — kiểu .box-cnhd của web tan3qmax.
     Mục: Tài khoản | Nạp thẻ (ẩn khi admin tắt deposit_enabled) | Hỗ trợ (fanpage).
     Khách bấm "Tài khoản" sẽ sang trang đăng nhập /dang-nhap.
-    CSS: cuối file public/frontend/assets/css/style.css (mục "Bottom nav mobile").
+    CSS: public/frontend/assets/css/bottom-nav.css — nạp ở layouts/frontend và layouts/account
+    (không @push từ đây: partial nằm cuối <body>, sau @stack('styles') trong <head>).
 --}}
 @php
     // Đọc DB trực tiếp (không qua cache 60s) giống _header, để admin bật/tắt nạp thẻ là thấy ngay.

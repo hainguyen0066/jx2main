@@ -1,0 +1,160 @@
+/* Thẻ kết quả (nạp KPoint / đổi KNB) — frontend/partials/_result_card.blade.php.
+   Nạp qua @push('styles') trong partial: partial được include từ @section('content') của
+   trang (render trước layout), nên @push lên kịp @stack('styles') ở <head>. */
+.rs-wrap {
+    width: 92%;
+    max-width: 560px;
+    margin: clamp(18px, 2vw, 34px) auto clamp(24px, 3vw, 56px);
+    box-sizing: border-box;
+    position: relative;
+    z-index: 2;
+}
+.rs-card {
+    position: relative;
+    background: linear-gradient(180deg, #FFFCED 0%, #fbf1d6 100%);
+    border: 2px solid #E9B164;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(74, 30, 0, .28), inset 0 0 0 4px rgba(255, 255, 255, .55);
+    padding: clamp(26px, 2.2vw, 38px) clamp(18px, 2vw, 36px) clamp(22px, 2vw, 32px);
+    text-align: center;
+    color: #4a1e00;
+    overflow: hidden;
+}
+.rs-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #c8913a, #f6d47a, #c8913a);
+}
+
+/* Huy hiệu trạng thái */
+.rs-badge {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.rs-badge svg { width: 40px; height: 40px; }
+.rs-badge path { stroke-dasharray: 40; stroke-dashoffset: 0; animation: rs-draw .6s ease-out .15s both; }
+@keyframes rs-draw { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+.rs-card--success .rs-badge {
+    background: radial-gradient(circle at 35% 30%, #6ee7a8 0%, #22a860 55%, #127a41 100%);
+    box-shadow: 0 0 0 6px rgba(34, 168, 96, .15), 0 0 0 12px rgba(34, 168, 96, .07), 0 6px 14px rgba(18, 122, 65, .35);
+}
+.rs-card--pending .rs-badge {
+    background: radial-gradient(circle at 35% 30%, #fcd97a 0%, #e0a41f 55%, #a86f08 100%);
+    box-shadow: 0 0 0 6px rgba(224, 164, 31, .15), 0 0 0 12px rgba(224, 164, 31, .07), 0 6px 14px rgba(168, 111, 8, .35);
+}
+.rs-card--failed .rs-badge {
+    background: radial-gradient(circle at 35% 30%, #fb9a8a 0%, #d6452f 55%, #9c2412 100%);
+    box-shadow: 0 0 0 6px rgba(214, 69, 47, .15), 0 0 0 12px rgba(214, 69, 47, .07), 0 6px 14px rgba(156, 36, 18, .35);
+}
+
+.rs-title { margin: 0; font-size: clamp(21px, 1.6vw, 28px); font-weight: 800; letter-spacing: .01em; }
+.rs-card--success .rs-title { color: #1c7a43; }
+.rs-card--pending .rs-title { color: #9a6207; }
+.rs-card--failed .rs-title  { color: #b3321d; }
+.rs-sub { margin: 6px 0 0; font-size: clamp(13px, .9vw, 15px); color: #7a5226; line-height: 1.5; }
+
+/* Số nổi bật */
+.rs-amount {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px auto 4px;
+    padding: 10px 22px 10px 12px;
+    background: #fff;
+    border: 1.5px solid #efd49a;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(168, 128, 28, .15);
+}
+.rs-amount img { width: 42px; height: 42px; object-fit: contain; }
+.rs-amount strong {
+    font-size: clamp(26px, 2vw, 34px);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(180deg, #d99a1e 0%, #9a5a06 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.rs-amount span { font-size: clamp(14px, 1vw, 17px); font-weight: 700; color: #8a5a1f; }
+.rs-card--failed .rs-amount { filter: grayscale(.6); opacity: .8; }
+
+/* Bảng chi tiết */
+.rs-rows { margin: 18px 0 0; padding: 0; text-align: left; border-top: 1px dashed #e2c690; }
+.rs-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 2px;
+    border-bottom: 1px dashed #e2c690;
+    font-size: clamp(13px, .9vw, 15px);
+}
+.rs-row dt { color: #8a6a3a; flex-shrink: 0; }
+.rs-row dd { margin: 0; font-weight: 700; color: #4a1e00; text-align: right; word-break: break-all; }
+.rs-row dd.rs-mono { font-family: Consolas, 'Courier New', monospace; font-weight: 600; font-size: .95em; }
+
+/* Ghi chú */
+.rs-note {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: clamp(12.5px, .85vw, 14px);
+    text-align: left;
+    line-height: 1.5;
+}
+.rs-note--success { background: rgba(34, 168, 96, .08); border: 1px solid rgba(34, 168, 96, .25); color: #1c6b3c; }
+.rs-note--pending { background: rgba(224, 164, 31, .10); border: 1px solid rgba(224, 164, 31, .35); color: #7d4f05; }
+.rs-note--failed  { background: rgba(214, 69, 47, .08); border: 1px solid rgba(214, 69, 47, .28); color: #8e2412; }
+
+/* Nút */
+.rs-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.rs-actions--single { grid-template-columns: 1fr; }
+.rs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: clamp(15px, 1vw, 17px);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .12s ease, filter .12s ease;
+}
+.rs-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.rs-btn:focus-visible { outline: 2px solid #703D00; outline-offset: 2px; }
+.rs-btn img { width: 24px; height: 24px; object-fit: contain; }
+.rs-btn--primary {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(90, 40, 0, .5);
+    background: linear-gradient(180deg, #f0bb55 0%, #c07820 100%);
+    border: 1px solid #a8661a;
+    box-shadow: 0 4px 12px rgba(168, 102, 26, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.rs-btn--primary:hover { color: #fff; }
+.rs-btn--secondary {
+    color: #7a3f06;
+    background: #fffaf0;
+    border: 1.5px solid #E9B164;
+    box-shadow: 0 2px 8px rgba(168, 128, 28, .15);
+}
+.rs-btn--secondary:hover { color: #7a3f06; }
+.rs-links { margin-top: 16px; font-size: clamp(13px, .85vw, 14px); color: #a0764a; }
+.rs-links a { color: #703D00; font-weight: 600; text-decoration: none; }
+.rs-links a:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+    .rs-wrap { width: 94%; }
+    .rs-card { border-radius: 16px; }
+    .rs-btn { height: 52px; }
+}

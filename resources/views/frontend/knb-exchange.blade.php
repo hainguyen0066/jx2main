@@ -162,7 +162,10 @@
             .always(function () { window.__knbSubmitting = false; })
             .done(function (res) {
                 $('#knb-exchange-message').css('color', res.success ? '#27ae60' : '#c00').text(res.message || '');
-                if (res.success) {
+                if (res.result_url) {
+                    // Giao dịch đã được ghi (thành công / đang xử lý / thất bại): sang trang kết quả riêng.
+                    window.location.href = res.result_url;
+                } else if (res.success) {
                     setTimeout(function () { window.location.reload(); }, 1200);
                 } else {
                     $btn.prop('disabled', false).text('Xác nhận đổi');

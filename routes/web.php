@@ -85,6 +85,7 @@ Route::prefix('tai-khoan')->name('account.')->middleware('auth')->group(function
     Route::post('/doi-knb/kiem-tra', [KnbExchangeController::class, 'check'])->middleware('throttle:20,1')->name('knb.check');
     Route::post('/doi-knb', [KnbExchangeController::class, 'exchange'])->middleware('throttle:10,1')->name('knb.exchange');
     Route::get('/lich-su-doi-knb', [KnbExchangeController::class, 'history'])->name('knb.history');
+    Route::get('/doi-knb/ket-qua/{exchange}', [KnbExchangeController::class, 'result'])->whereNumber('exchange')->name('knb.result');
 });
 
 /*

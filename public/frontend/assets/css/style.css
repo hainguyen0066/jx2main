@@ -446,6 +446,127 @@ a:hover {
   width: 11vw;
 }
 
+/* Begin: Dropdown "Cộng đồng" ở menu top PC (partials/_header.blade.php) */
+.menutop ul li.menutop-has-dd { position: relative; }
+.menutop .menutop-dd {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 50;
+  min-width: 190px;
+  width: max-content;
+  max-width: 280px;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  background: linear-gradient(180deg, #3a1a0c 0%, #1f1208 100%);
+  border: 1.5px solid #b98a45;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 215, 122, .12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 6px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+}
+.menutop .menutop-dd::before { /* vùng đệm để rê chuột từ nút xuống không bị tắt dropdown */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 12px;
+}
+.menutop .menutop-dd::after { /* mũi nhọn */
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #3a1a0c;
+  border-left: 1.5px solid #b98a45;
+  border-top: 1.5px solid #b98a45;
+  transform: translateX(-50%) rotate(45deg);
+}
+.menutop ul li.menutop-has-dd:hover .menutop-dd,
+.menutop ul li.menutop-has-dd:focus-within .menutop-dd {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 10px);
+}
+.menutop .menutop-dd li { display: block; margin: 0; }
+.menutop .menutop-dd a {
+  display: block;
+  padding: 9px 22px;
+  color: #f3e3bd;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+  letter-spacing: .01em;
+}
+.menutop .menutop-dd a:hover,
+.menutop .menutop-dd a:focus-visible {
+  color: #ffd77a;
+  background: rgba(185, 138, 69, .22);
+  outline: none;
+}
+.menutop .menutop-dd li + li a { border-top: 1px solid rgba(185, 138, 69, .18); }
+
+/* Menu mobile: danh sách con "Cộng đồng" — lưới 2 cột; khung menu (.menu-right, cao cố định 103vw
+   trong responsive.css) tự giãn khi mở (class .sub-open do script trong _header thêm vào). */
+/* Ảnh nền menutop-mb.png (1018x1055) có sẵn banner phía trên + khung viền vàng. Khi menu cao lên,
+   dùng border-image 9 phần thay cho background: banner (300px đầu) giữ nguyên tỉ lệ, hai cạnh khung
+   giãn dọc, cạnh đáy luôn nằm ở đáy menu. Tỉ lệ ảnh -> màn hình: 100vw / 1018px. */
+.menu-right.sub-open {
+  height: auto;
+  min-height: 103vw;
+  padding-bottom: 9vw;
+  background: none;
+  border-style: solid;
+  border-width: 0;
+  border-image-source: url(../images/menutop-mb.png);
+  border-image-slice: 300 45 90 45 fill;
+  border-image-width: 29.47vw 4.42vw 8.84vw 4.42vw;
+  border-image-repeat: stretch;
+}
+.menu-right ul li.mb-has-sub .mb-sub-caret { width: 4vw; height: 4vw; margin-left: auto; transition: transform .15s ease; }
+.menu-right ul li.mb-has-sub.open .mb-sub-caret { transform: rotate(180deg); }
+.menu-right ul li.mb-has-sub .mb-sub {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 2vw;
+  margin: 2.5vw 5vw 1vw 0; /* li có padding-left 5vw: chừa 5vw bên phải để lưới cân giữa khung viền */
+  padding: 0;
+  list-style: none;
+}
+/* Số link lẻ: nút cuối trải hết hàng thay vì lẻ loi một bên */
+.menu-right ul li.mb-has-sub .mb-sub li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.menu-right ul li.mb-has-sub.open .mb-sub { display: grid; }
+.menu-right ul li.mb-has-sub .mb-sub li { margin: 0; padding: 0; width: auto; border: 0; }
+.menu-right ul li.mb-has-sub .mb-sub a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 9vw;
+  padding: 1.5vw 2vw;
+  box-sizing: border-box;
+  border: 1px solid rgba(252, 237, 178, .45);
+  border-radius: 1.6vw;
+  background: rgba(0, 0, 0, .22);
+  color: #f7e7c0;
+  font-size: 3vw;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+.menu-right ul li.mb-has-sub .mb-sub a:active { color: #FCEDB2; background: rgba(252, 237, 178, .15); }
+/* End: Dropdown "Cộng đồng" */
+
 
 
 /* End: Menu top PC */
@@ -2571,51 +2692,6 @@ a .submit{
     .pop-updating h5 { font-size: 5vw; margin-bottom: 2vw; }
     .pop-updating-text { font-size: 3.6vw; margin-bottom: 4vw; }
     .pop-updating-ok { font-size: 3.6vw; padding: 2vw 8vw; }
-}
-
-/* ===== Bottom nav mobile (frontend/partials/_bottom_nav.blade.php) ===== */
-.bottom-nav {
-    display: none !important; /* desktop ẩn; mobile bật flex ở media query dưới */
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9000; /* dưới #mask (9999) và popup */
-    height: 58px;
-    padding-bottom: env(safe-area-inset-bottom);
-    background: linear-gradient(180deg, #3a2410 0%, #1f1208 100%);
-    border-top: 2px solid #b98a45;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, .45);
-}
-.bottom-nav__item {
-    flex: 1 1 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    color: #e8d3a8;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: .02em;
-    line-height: 1;
-}
-.bottom-nav__item + .bottom-nav__item { border-left: 1px solid rgba(185, 138, 69, .35); }
-.bottom-nav__item svg { width: 22px; height: 22px; }
-.bottom-nav__item.active,
-.bottom-nav__item:active { color: #ffd77a; }
-.bottom-nav__item--hot { color: #ffb84d; }
-.bottom-nav__item--hot svg { filter: drop-shadow(0 0 4px rgba(255, 184, 77, .6)); }
-@media (max-width: 1000px) {
-    .bottom-nav {
-        display: flex !important;
-        flex-direction: row;
-        align-items: stretch;
-        justify-content: space-around;
-    }
-    body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); } /* chừa chỗ, không che footer */
 }
 
 /* ===== Mobile: lời chào thay nút Đăng ký trong .menu--dkymb (home.blade.php) ===== */

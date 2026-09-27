@@ -907,18 +907,19 @@
 	.game-description div {
 	  max-width: 100%;
 	}
-	.game-description * {
+	/* Không áp vào nội dung CKEditor (.post-content): cỡ chữ/font chọn trong editor phải giữ nguyên. */
+	.game-description *:not(.post-content, .post-content *) {
 		font-family: SVN-Poppins, Helvetica, Arial, sans-serif !important;
 		font-size: 0.875rem !important;
 		overflow-wrap: break-word; /* Ép xuống dòng khi từ quá dài */
 		word-break: break-word;    /* Hỗ trợ tương thích cho các trình duyệt cũ */
 	}
-	.game-description h3 {
+	.game-description h3:not(.post-content *) {
 	  font-style: normal;
 	  font-weight: 700;
 	  font-size: 1rem !important;
 	}
-	.game-description p {
+	.game-description p:not(.post-content *) {
 	  font-style: normal;
 	  font-weight: 400;
 	  font-size: 0.875em;

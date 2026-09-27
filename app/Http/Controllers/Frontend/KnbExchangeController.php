@@ -47,6 +47,23 @@ class KnbExchangeController extends Controller
     }
 
     /**
+     * Trang kết quả của MỘT lần đổi (thành công / đang xử lý / thất bại). Chỉ chủ giao dịch xem được;
+     * id của người khác trả 404 (không lộ là giao dịch có tồn tại).
+     */
+    public function result(Request $request, int $exchange): View
+    {
+        $row = KnbExchange::query()
+            ->whereKey($exchange)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        return view('frontend.knb-result', [
+            'exchange' => $row,
+            'balance'  => (int) $request->user()->fresh()->xu_balance,
+        ]);
+    }
+
+    /**
      * Kiểm tra tài khoản game của user hiện tại có tồn tại không — bước đầu
      * trên trang đổi KNB trước khi cho chọn mức đổi. Chỉ mang tính UX; endpoint
      * exchange() vẫn tự kiểm tra lại, không tin kết quả của bước này.
@@ -156,6 +173,9 @@ class KnbExchangeController extends Controller
             $result = ['ok' => false, 'message' => 'Lỗi hệ thống: ' . $e->getMessage(), 'code' => '', 'exists' => false, 'duplicate' => false];
         }
 
-        return response()->json($settlement->settle($exchange, $result));
+        // Giao dịch đã được ghi: dù thành công, đang xử lý hay thất bại, trang kết quả riêng hiển thị trạng thái.
+        return response()->json($settlement->settle($exchange, $result) + [
+            'result_url' => route('account.knb.result', $exchange->id),
+        ]);
     }
 }
