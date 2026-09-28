@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class HomeController extends Controller
 {
     /**
-     * Trang chủ: khối tab tin tức (4 danh mục đầu, mỗi tab 4 bài mới nhất)
+     * Trang chủ: khối tab tin tức (các danh mục hiển thị trang chủ, mỗi tab 5 bài mới nhất)
      * + slider "tính năng đặc sắc" quản lý từ admin (zone home_hero).
      */
     public function index(): View
@@ -23,7 +23,7 @@ class HomeController extends Controller
             ->where('show_on_homepage', true)
             ->orderBy('sort')
             ->with(['posts' => function ($query) {
-                $query->published()->latest('published_at')->limit(4);
+                $query->published()->latest('published_at')->limit(5);
             }])
             ->get();
 
