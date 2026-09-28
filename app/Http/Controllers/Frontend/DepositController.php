@@ -5,19 +5,52 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Deposit;
 use App\Services\VnpayService;
+use App\Support\DepositAdvisor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DepositController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        $packages = Deposit::packages();
+        $user = $request->user();
+        $balance = (int) ($user?->xu_balance ?? 0);
+        $advisor = new DepositAdvisor($packages);
+
         return view('frontend.napthe', [
-            'packages' => Deposit::packages(),
+            'packages' => $packages,
+            'balance' => $balance,
+            'exchangeable' => $advisor->exchangeable($balance),
+            'largestTier' => $advisor->largestTier($balance),
+            'suggestion' => $user ? $advisor->suggestion($balance) : null,
+            'tiers' => $advisor->tiers(),
+            'popularAmount' => $this->popularAmount(),
         ]);
+    }
+
+    /**
+     * Gói có nhiều giao dịch nạp thành công nhất 90 ngày qua (nhãn "Phổ biến nhất").
+     * Cần ít nhất 3 giao dịch để nhãn có ý nghĩa; cache 30 phút.
+     */
+    private function popularAmount(): ?int
+    {
+        return Cache::remember('napthe.popular_amount', now()->addMinutes(30), function () {
+            $row = Deposit::query()
+                ->where('status', 'completed')
+                ->where('source', 'gateway')
+                ->where('created_at', '>=', now()->subDays(90))
+                ->selectRaw('amount, COUNT(*) as total')
+                ->groupBy('amount')
+                ->orderByDesc('total')
+                ->first();
+
+            return $row && (int) $row->total >= 3 ? (int) $row->amount : null;
+        });
     }
 
     public function store(Request $request, VnpayService $vnpay): RedirectResponse

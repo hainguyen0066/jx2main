@@ -1,6 +1,12 @@
 {{--
     Trang Nạp Thẻ (napthe.html). Nhận từ Frontend\DepositController@create:
-      $packages : Deposit::packages() — gói nạp cấu hình trong admin (setting deposit_packages) [amount => VND, point => K Point]
+      $packages      : Deposit::packages() — gói nạp cấu hình trong admin (setting deposit_packages) [amount => VND, point => K Point]
+      $balance       : số dư KPoint (users.xu_balance) của người đang đăng nhập, 0 nếu là khách
+      $exchangeable  : DepositAdvisor::exchangeable($balance) — KNB đổi được ngay (ghép các mốc)
+      $largestTier   : mốc đổi lớn nhất đang đủ (null nếu chưa đủ mốc nhỏ nhất)
+      $suggestion    : gói nhỏ nhất đưa số dư tới mốc đổi kế tiếp (null nếu đã đủ mốc lớn nhất / khách)
+      $tiers         : các mốc đổi KNB (= KPoint của các gói), dùng cho phần xem trước bằng JS
+      $popularAmount : gói có nhiều giao dịch thành công nhất 90 ngày (nhãn "Phổ biến nhất"), null nếu chưa đủ dữ liệu
 --}}
 @extends('layouts.frontend')
 
@@ -12,6 +18,11 @@
     /* Khung nạp: max-width theo px thay vì vw thuần — 56vw co lại còn ~210px trên
        điện thoại 375px, quá chật để bấm. width:94% + cap px vừa rộng vừa co giãn tốt. */
     .napthe-panel { max-width: 900px; width: 94%; margin: 2vw auto 0; box-sizing: border-box; }
+    /* Desktop: khung giấy (bg-detail-ct.jpg giãn 100% ngang) chỉ rộng ~60vw => không cho khung nạp rộng hơn
+       khung hướng dẫn phía trên (56vw), tránh tràn ra ngoài viền giấy ở màn hình ~1000-1400px. */
+    @media (min-width: 1001px) {
+        .napthe-panel { width: 56vw; }
+    }
 
     .napthe-panel-header {
         font-weight: 700; color: #703D00; margin-bottom: 1rem;
@@ -49,6 +60,51 @@
     @media (max-width: 480px) {
         .pkg-grid { grid-template-columns: repeat(2, 1fr); }
     }
+
+    /* ---- Ví KPoint + gợi ý nạp (chỉ khi đã đăng nhập) ---- */
+    .nt-wallet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 14px; padding: 14px 16px;
+        background: linear-gradient(135deg, #fff8ec 0%, #fcebc8 100%); border: 1.5px solid #e2b765; border-left: 5px solid #c8913a;
+        border-radius: 12px; text-align: left; }
+    .nt-wallet__icon { width: 46px; height: 46px; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+    .nt-wallet__info { flex: 1; min-width: 180px; }
+    .nt-wallet__label { font-size: 12px; font-weight: 700; color: #8a5a1f; text-transform: uppercase; letter-spacing: .05em; }
+    .nt-wallet__amount { font-size: 26px; font-weight: 800; color: #703D00; line-height: 1.15; }
+    .nt-wallet__amount small { font-size: 13px; color: #9a6a2a; margin-left: 4px; }
+    .nt-wallet__hint { font-size: 13px; color: #7a5226; margin-top: 2px; line-height: 1.5; }
+    .nt-wallet__hint b { color: #4a1e00; }
+    .nt-wallet__knb { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px;
+        background: linear-gradient(180deg, #f6d47a, #c8913a); border: 1.5px solid #a66d1e; color: #4a1e00; font-weight: 700;
+        font-size: 14px; text-decoration: none; white-space: nowrap; }
+    .nt-wallet__knb img { width: 22px; height: 22px; }
+
+    .nt-tip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px;
+        text-align: left; background: rgba(34,168,96,.08); border: 1.5px dashed rgba(34,168,96,.45); }
+    .nt-tip__icon { font-size: 22px; line-height: 1; }
+    .nt-tip__text { flex: 1; min-width: 220px; font-size: 14px; color: #1f5a35; line-height: 1.5; }
+    .nt-tip__text b { color: #14532d; }
+    .nt-tip__btn { padding: 8px 14px; border-radius: 8px; background: #1f8a4c; color: #fff; font-weight: 700; font-size: 13px;
+        border: 0; cursor: pointer; white-space: nowrap; text-decoration: none; }
+
+    .pkg-btn { position: relative; }
+    .pkg-tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 2px 9px; border-radius: 999px;
+        font-size: 11px; font-weight: 800; white-space: nowrap; letter-spacing: .02em; box-shadow: 0 2px 5px rgba(0,0,0,.15); }
+    .pkg-tag--tip { background: #1f8a4c; color: #fff; }
+    .pkg-tag--hot { background: linear-gradient(90deg, #d9541d, #9a3118); color: #fff; }
+    .pkg-btn .pkg-knb { font-size: clamp(11px, .75vw, 13px); color: #8a5a1f; margin-top: -2px; }
+
+    .nt-preview { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #fffcf0; border: 1.5px solid #e9b164;
+        text-align: left; font-size: 14px; color: #4a1e00; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+    .nt-preview[hidden] { display: none; }
+    .nt-preview__row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nt-preview__row img { width: 20px; height: 20px; }
+    .nt-preview strong { color: #703D00; font-size: 15px; }
+    .nt-preview .nt-arrow { color: #c8913a; font-weight: 800; }
+
+    @media (max-width: 480px) {
+        .nt-wallet__amount { font-size: 22px; }
+        .nt-wallet__knb { width: 100%; justify-content: center; }
+        .nt-tip__btn { width: 100%; text-align: center; }
+    }
 </style>
 @endpush
 
@@ -73,9 +129,6 @@
         <div class="nap-the-box napthe-panel">
             <p class="napthe-panel-header">
                 <span>💳 Thanh Toán Qua VNPay</span>
-                @auth
-                    <a href="{{ route('account.knb.page') }}" class="btn-knb-link">🪙 Đổi KNB</a>
-                @endauth
             </p>
 
             @if (session('error'))
@@ -83,31 +136,95 @@
             @endif
 
             @auth
-                <form method="POST" action="{{ route('deposit.store') }}" id="vnpay-form">
+                @php
+                    $vn = fn (int $n) => number_format($n, 0, ',', '.');
+                    $knb = fn (int $points) => \App\Support\DepositAdvisor::knbFor($points);
+                    $suggestedAmount = $suggestion['package']['amount'] ?? null;
+                @endphp
+
+                {{-- Ví KPoint --}}
+                <div class="nt-wallet">
+                    <img class="nt-wallet__icon" src="{{ $fe('images/icon_kpoint.png') }}" alt="">
+                    <div class="nt-wallet__info">
+                        <div class="nt-wallet__label">Số dư KPoint của bạn</div>
+                        <div class="nt-wallet__amount">{{ $vn($balance) }}<small>KPoint</small></div>
+                        <div class="nt-wallet__hint">
+                            @if ($exchangeable['knb'] > 0)
+                                Đổi được ngay <b>{{ $vn($exchangeable['knb']) }} KNB</b>
+                                @if (count($exchangeable['tiers']) === 1)
+                                    (mốc {{ $vn($largestTier) }} KPoint)
+                                @endif
+                            @else
+                                Chưa đủ mốc đổi nhỏ nhất ({{ $vn($tiers[0] ?? 0) }} KPoint)
+                            @endif
+                            · tỉ giá {{ \App\Models\KnbExchange::POINT_PER_KNB }} KPoint = 1 KNB
+                        </div>
+                    </div>
+                    <a class="nt-wallet__knb" href="{{ route('account.knb.page') }}"><img src="{{ $fe('images/knb-icon.png') }}" alt="">Đổi KNB ngay</a>
+                </div>
+
+                {{-- Gợi ý: gói nhỏ nhất đưa số dư tới mốc đổi kế tiếp --}}
+                @if ($suggestion)
+                    <div class="nt-tip">
+                        <span class="nt-tip__icon" aria-hidden="true">💡</span>
+                        <div class="nt-tip__text">
+                            @if ($balance <= 0)
+                                Bạn chưa có KPoint. Nạp gói <b>{{ $vn($suggestion['package']['point']) }} KPoint ({{ $vn($suggestion['package']['amount']) }}đ)</b>
+                                để đổi mốc <b>{{ $vn($suggestion['target']) }} KPoint → {{ $vn($knb($suggestion['target'])) }} KNB</b> vào game.
+                            @else
+                                Nạp thêm gói <b>{{ $vn($suggestion['package']['point']) }} KPoint ({{ $vn($suggestion['package']['amount']) }}đ)</b>
+                                để có <b>{{ $vn($suggestion['new_balance']) }} KPoint</b> — đủ đổi mốc
+                                <b>{{ $vn($suggestion['target']) }} KPoint → {{ $vn($knb($suggestion['target'])) }} KNB</b> vào game.
+                            @endif
+                        </div>
+                        <button type="button" class="nt-tip__btn" data-select-amount="{{ $suggestedAmount }}">Chọn gói này</button>
+                    </div>
+                @elseif ($exchangeable['knb'] > 0)
+                    <div class="nt-tip">
+                        <span class="nt-tip__icon" aria-hidden="true">💡</span>
+                        <div class="nt-tip__text">Bạn đang đủ đổi <b>{{ $vn($exchangeable['knb']) }} KNB</b> vào game.</div>
+                        <a class="nt-tip__btn" href="{{ route('account.knb.page') }}">Đổi KNB ngay</a>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('deposit.store') }}" id="vnpay-form"
+                      data-balance="{{ $balance }}" data-tiers="{{ json_encode($tiers) }}" data-point-per-knb="{{ \App\Models\KnbExchange::POINT_PER_KNB }}">
                     @csrf
 
                     {{-- Gói nạp cố định --}}
                     <div class="pkg-grid">
                         @foreach ($packages as $pkg)
                             <button type="button"
-                                class="pkg-btn"
+                                class="pkg-btn {{ $pkg['amount'] === $suggestedAmount ? 'selected' : '' }}"
                                 data-amount="{{ $pkg['amount'] }}"
                                 data-point="{{ $pkg['point'] }}">
+                                @if ($pkg['amount'] === $suggestedAmount)
+                                    <span class="pkg-tag pkg-tag--tip">Gợi ý cho bạn</span>
+                                @elseif ($pkg['amount'] === $popularAmount)
+                                    <span class="pkg-tag pkg-tag--hot">Phổ biến nhất</span>
+                                @endif
                                 <img class="knb-icon" src="{{ $fe('images/icon_kpoint.png') }}" alt="">
-                                <div class="pkg-point">{{ number_format($pkg['point']) }} KPoint</div>
-                                <div class="pkg-price">{{ number_format($pkg['amount']) }} VND</div>
+                                <div class="pkg-point">{{ $vn($pkg['point']) }} KPoint</div>
+                                <div class="pkg-price">{{ $vn($pkg['amount']) }} VND</div>
+                                <div class="pkg-knb">≈ {{ $vn($knb($pkg['point'])) }} KNB</div>
                             </button>
                         @endforeach
                     </div>
 
-                    <input type="hidden" name="amount" id="selected-amount" required>
+                    <input type="hidden" name="amount" id="selected-amount" required value="{{ $suggestedAmount }}">
+
+                    {{-- Xem trước sau khi nạp (script cuối trang điền theo gói đang chọn) --}}
+                    <div class="nt-preview" id="nt-preview" hidden>
+                        <div class="nt-preview__row"><img src="{{ $fe('images/icon_kpoint.png') }}" alt="">Sau khi nạp: <span id="nt-preview-sum"></span> <span class="nt-arrow">→</span> <strong id="nt-preview-balance"></strong></div>
+                        <div class="nt-preview__row"><img src="{{ $fe('images/knb-icon.png') }}" alt="">Đổi được <strong id="nt-preview-knb"></strong> <span id="nt-preview-tiers"></span></div>
+                    </div>
 
                     @error('amount')
                         <p style="color:#c00; font-size:.85vw; margin:.8vw 0 0;">{{ $message }}</p>
                     @enderror
 
-                    <button type="submit" id="vnpay-submit" disabled
-                            style="width:100%; margin-top:1vw; padding:.6vw; background:linear-gradient(180deg,#e8b04a,#c07820); border:none; border-radius:8px; color:#fff; font-weight:700; font-size:1vw; cursor:pointer; letter-spacing:.05em; opacity:.5;">
+                    <button type="submit" id="vnpay-submit" {{ $suggestedAmount ? '' : 'disabled' }}
+                            style="width:100%; margin-top:1vw; padding:.6vw; background:linear-gradient(180deg,#e8b04a,#c07820); border:none; border-radius:8px; color:#fff; font-weight:700; font-size:1vw; cursor:pointer; letter-spacing:.05em; opacity:{{ $suggestedAmount ? '1' : '.5' }};">
                         🔐 Thanh Toán VNPay
                     </button>
                 </form>
@@ -207,21 +324,66 @@
     document.addEventListener('DOMContentLoaded', function () {
         var selectedAmount = document.getElementById('selected-amount');
         var submitBtn = document.getElementById('vnpay-submit');
+        var form = document.getElementById('vnpay-form');
+        var balance = form ? parseInt(form.getAttribute('data-balance') || '0', 10) : 0;
+        var tiers = form ? JSON.parse(form.getAttribute('data-tiers') || '[]') : [];
+        var perKnb = form ? parseInt(form.getAttribute('data-point-per-knb') || '10', 10) : 10;
+        var vn = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+
+        // Ghép mốc từ lớn tới nhỏ — cùng cách tính với App\Support\DepositAdvisor::exchangeable().
+        function exchangeable(points) {
+            var left = points, used = [];
+            tiers.slice().sort(function (a, b) { return b - a; }).forEach(function (t) {
+                while (left >= t) { used.push(t); left -= t; }
+            });
+            return { knb: Math.floor((points - left) / perKnb), used: used, remainder: left };
+        }
+
+        function select(btn) {
+            document.querySelectorAll('.pkg-btn').forEach(function (b) { b.classList.remove('selected'); });
+            btn.classList.add('selected');
+
+            var amount = parseInt(btn.getAttribute('data-amount'), 10);
+            var point = parseInt(btn.getAttribute('data-point'), 10);
+            if (selectedAmount) selectedAmount.value = amount;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.textContent = '🔐 Thanh toán ' + vn(amount) + 'đ qua VNPay';
+            }
+
+            var preview = document.getElementById('nt-preview');
+            if (!preview) return;
+            var total = balance + point;
+            var ex = exchangeable(total);
+            document.getElementById('nt-preview-sum').textContent = vn(balance) + ' + ' + vn(point);
+            document.getElementById('nt-preview-balance').textContent = vn(total) + ' KPoint';
+            document.getElementById('nt-preview-knb').textContent = vn(ex.knb) + ' KNB';
+            var counts = {};
+            ex.used.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+            var parts = Object.keys(counts).sort(function (a, b) { return b - a; }).map(function (t) {
+                return (counts[t] > 1 ? counts[t] + '×' : '') + vn(t);
+            });
+            document.getElementById('nt-preview-tiers').textContent = parts.length
+                ? '(mốc ' + parts.join(' + ') + (ex.remainder > 0 ? ', dư ' + vn(ex.remainder) + ' KPoint' : '') + ')'
+                : '';
+            preview.hidden = false;
+        }
 
         document.querySelectorAll('.pkg-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('.pkg-btn').forEach(function (b) {
-                    b.classList.remove('selected');
-                });
-                btn.classList.add('selected');
+            btn.addEventListener('click', function () { select(btn); });
+        });
 
-                if (selectedAmount) selectedAmount.value = btn.getAttribute('data-amount');
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = '1';
-                }
+        document.querySelectorAll('[data-select-amount]').forEach(function (tip) {
+            tip.addEventListener('click', function () {
+                var btn = document.querySelector('.pkg-btn[data-amount="' + tip.getAttribute('data-select-amount') + '"]');
+                if (btn) { select(btn); btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             });
         });
+
+        // Gói gợi ý đã được chọn sẵn khi tải trang: điền luôn phần xem trước.
+        var preselected = document.querySelector('.pkg-btn.selected');
+        if (preselected) select(preselected);
     });
 })();
 </script>
