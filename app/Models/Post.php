@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
  */
 #[Fillable([
     'title', 'slug', 'excerpt', 'content', 'thumbnail',
-    'status', 'is_featured', 'published_at',
+    'status', 'is_pinned', 'is_featured', 'published_at',
     'meta_title', 'meta_description', 'meta_keywords',
 ])]
 class Post extends Model
@@ -24,6 +24,7 @@ class Post extends Model
     protected function casts(): array
     {
         return [
+            'is_pinned' => 'boolean',
             'is_featured' => 'boolean',
             'published_at' => 'datetime',
         ];
@@ -99,6 +100,22 @@ class Post extends Model
         return $query
             ->where('status', 'published')
             ->where('published_at', '<=', now());
+    }
+
+    /**
+     * Scope: chỉ lấy bài viết đã ghim.
+     */
+    public function scopePinned(Builder $query): Builder
+    {
+        return $query->where('is_pinned', true);
+    }
+
+    /**
+     * Kiểm tra nhanh bài viết có đang được ghim hay không (tương thích cả is_pinned và is_featured).
+     */
+    public function getIsPinnedPostAttribute(): bool
+    {
+        return (bool) ($this->is_pinned || $this->is_featured);
     }
 }
 

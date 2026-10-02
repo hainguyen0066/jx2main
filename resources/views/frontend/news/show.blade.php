@@ -29,7 +29,7 @@
                 @include('frontend.partials._news_nav')
 
                 <main class="content">
-                    <h3 class="main-title">{{ $post->title }}</h3>
+                    <h3 class="main-title">@if ($post->is_pinned || $post->is_featured)<svg class="pinned-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></svg>@endif{{ $post->title }}</h3>
 
                     {{-- Nội dung HTML soạn bằng CKEditor 5 trong admin. .ck-content = class CKEditor dùng cho
                          style nội dung (ảnh, bảng, cỡ chữ...); .post-content trả lại kiểu chữ mà CSS game reset. --}}

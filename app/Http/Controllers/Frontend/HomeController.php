@@ -23,7 +23,12 @@ class HomeController extends Controller
             ->where('show_on_homepage', true)
             ->orderBy('sort')
             ->with(['posts' => function ($query) {
-                $query->published()->latest('published_at')->limit(5);
+                $query->published()
+                    ->orderByDesc('is_pinned')
+                    ->orderByDesc('is_featured')
+                    ->latest('published_at')
+                    ->latest('id')
+                    ->limit(5);
             }])
             ->get();
 
