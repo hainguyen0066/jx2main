@@ -38,6 +38,67 @@
     .knb-tier-btn .knb-tier-arrow { font-size: clamp(11px, .8vw, 14px); color: #703D00; }
     .knb-tier-btn.selected { background: #f6d47a; border-color: #a66d1e; box-shadow: 0 0 0 2px #c8913a inset; }
 
+    .knb-custom-box {
+        background: #FFFCED;
+        border: 1.5px solid #E9B164;
+        border-radius: 12px;
+        padding: clamp(12px, 1vw, 18px);
+        margin: 1.2rem 0;
+    }
+    .knb-custom-title {
+        font-weight: 700;
+        font-size: clamp(13px, .95vw, 16px);
+        color: #4a1e00;
+        margin-bottom: .6rem;
+    }
+    .knb-custom-input-wrap {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .knb-custom-input {
+        flex: 1;
+        min-width: 180px;
+        padding: clamp(10px, .8vw, 14px);
+        border: 1.5px solid #E9B164;
+        border-radius: 8px;
+        background: #fff;
+        font-size: clamp(14px, 1vw, 18px);
+        font-weight: 700;
+        color: #4a1e00;
+        box-sizing: border-box;
+    }
+    .knb-custom-input:focus {
+        outline: none;
+        border-color: #c8913a;
+        box-shadow: 0 0 0 2px rgba(200, 145, 58, 0.25);
+    }
+    .knb-max-btn {
+        padding: clamp(10px, .8vw, 14px) clamp(14px, 1vw, 20px);
+        background: linear-gradient(180deg, #e8b04a, #c07820);
+        color: #fff;
+        font-weight: 700;
+        font-size: clamp(13px, .9vw, 16px);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity .2s;
+    }
+    .knb-max-btn:hover {
+        opacity: .9;
+    }
+    .knb-custom-calc {
+        margin-top: .6rem;
+        font-size: clamp(13px, .9vw, 16px);
+        color: #703D00;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
     .knb-exchange-message { font-size: clamp(13px, .85vw, 16px); min-height: 1.2em; margin: 1rem 0; }
     #knb-submit-btn { font-size: clamp(14px, 1vw, 18px) !important; padding: clamp(12px, .8vw, 16px) !important; }
     #knb-submit-btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -77,6 +138,27 @@
                 @endforeach
             </div>
 
+            {{-- Ô nhập số KPoint tuỳ chỉnh --}}
+            <div class="knb-custom-box">
+                <div class="knb-custom-title">
+                    Hoặc tự nhập số KPoint muốn đổi: <span style="font-weight:normal; font-size:.9em; color:#703D00;">(Bội số của 10, tối thiểu 10)</span>
+                </div>
+                <div class="knb-custom-input-wrap">
+                    <input type="number" id="knb-custom-point" class="knb-custom-input"
+                           min="10" step="10"
+                           placeholder="Nhập số KPoint (VD: 50, 100, 2500, 500000...)">
+                    <button type="button" id="knb-btn-all" class="knb-max-btn" title="Đổi toàn bộ số dư KPoint">
+                        Đổi tối đa
+                    </button>
+                </div>
+                <div class="knb-custom-calc">
+                    <span>Quy đổi nhận được:</span>
+                    <strong id="custom-knb-value" style="color: #c0392b; font-size: 1.25em;">0</strong>
+                    <span style="font-weight: 700; color: #4a1e00;">KNB</span>
+                    <span style="color: #888; font-size: .85em;">(10 KPoint = 1 KNB)</span>
+                </div>
+            </div>
+
             <p id="knb-exchange-message" class="knb-exchange-message"></p>
 
             <button type="button" id="knb-submit-btn" disabled
@@ -96,6 +178,7 @@
 @push('scripts')
 <script>
 (function ($) {
+    var userBalance = {{ (int) $user->xu_balance }};
     var selectedPoint = null;
 
     function errorMessage(xhr, fallback) {
@@ -107,18 +190,89 @@
         return (json && json.message) || fallback;
     }
 
+    function formatNumber(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function updateSubmitState() {
+        var $msg = $('#knb-exchange-message');
+        $msg.text('').css('color', '');
+
+        if (!selectedPoint || selectedPoint < 10) {
+            $('#knb-submit-btn').prop('disabled', true);
+            $('#custom-knb-value').text('0');
+            return;
+        }
+
+        if (selectedPoint % 10 !== 0) {
+            $msg.css('color', '#c00').text('Số KPoint đổi phải là bội số của 10 (10 KPoint = 1 KNB).');
+            $('#knb-submit-btn').prop('disabled', true);
+            $('#custom-knb-value').text('0');
+            return;
+        }
+
+        var knb = Math.floor(selectedPoint / 10);
+        $('#custom-knb-value').text(formatNumber(knb));
+
+        if (selectedPoint > userBalance) {
+            $msg.css('color', '#c00').text('Số dư không đủ! Bạn hiện có ' + formatNumber(userBalance) + ' KPoint.');
+            $('#knb-submit-btn').prop('disabled', true);
+            return;
+        }
+
+        $('#knb-submit-btn').prop('disabled', false);
+    }
+
+    // Khi bấm vào một trong các gói có sẵn
     $(document).on('click', '.knb-tier-btn', function () {
         $('.knb-tier-btn').removeClass('selected');
         $(this).addClass('selected');
-        selectedPoint = $(this).data('point');
-        $('#knb-submit-btn').prop('disabled', false);
+        selectedPoint = parseInt($(this).data('point'), 10);
+        $('#knb-custom-point').val(selectedPoint);
+        updateSubmitState();
+    });
+
+    // Khi gõ vào ô nhập tuỳ chỉnh
+    $('#knb-custom-point').on('input change', function () {
+        var rawVal = $(this).val();
+        var val = parseInt(rawVal, 10);
+        $('.knb-tier-btn').removeClass('selected');
+
+        if (!isNaN(val)) {
+            $('.knb-tier-btn').each(function () {
+                if (parseInt($(this).data('point'), 10) === val) {
+                    $(this).addClass('selected');
+                }
+            });
+            selectedPoint = val;
+        } else {
+            selectedPoint = null;
+        }
+
+        updateSubmitState();
+    });
+
+    // Bấm nút "Đổi tối đa"
+    $('#knb-btn-all').on('click', function () {
+        var maxPoint = Math.floor(userBalance / 10) * 10;
+        if (maxPoint < 10) {
+            $('#knb-exchange-message').css('color', '#c00').text('Số dư của bạn không đủ tối thiểu 10 KPoint.');
+            return;
+        }
+        $('#knb-custom-point').val(maxPoint).trigger('input');
     });
 
     // Namespace ".knb" + off() trước: dù script bị nạp 2 lần cũng chỉ còn 1 handler.
     // Cờ window.__knbSubmitting chặn gửi request thứ 2 khi request đầu chưa xong.
     $(document).off('click.knb', '#knb-submit-btn').on('click.knb', '#knb-submit-btn', function (e) {
         e.stopImmediatePropagation();
-        if (!selectedPoint || window.__knbSubmitting) return;
+        if (!selectedPoint || selectedPoint < 10 || selectedPoint % 10 !== 0 || window.__knbSubmitting) return;
+
+        if (selectedPoint > userBalance) {
+            $('#knb-exchange-message').css('color', '#c00').text('Số dư KPoint không đủ.');
+            return;
+        }
+
         window.__knbSubmitting = true;
 
         var $btn = $(this);

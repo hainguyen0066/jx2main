@@ -47,6 +47,7 @@ class Deposit extends Model
         ['amount' => 3_000_000, 'point' => 27_000],
         ['amount' => 5_000_000, 'point' => 45_000],
         ['amount' => 10_000_000, 'point' => 90_000],
+        ['amount' => 20_000_000, 'point' => 200_000],
     ];
 
     /** Nhãn hiển thị các phương thức nạp. */
