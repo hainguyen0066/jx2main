@@ -111,11 +111,11 @@ class Post extends Model
     }
 
     /**
-     * Kiểm tra nhanh bài viết có đang được ghim hay không (tương thích cả is_pinned và is_featured).
+     * Kiểm tra nhanh bài viết có đang được ghim hay không.
      */
     public function getIsPinnedPostAttribute(): bool
     {
-        return (bool) ($this->is_pinned || $this->is_featured);
+        return (bool) $this->is_pinned;
     }
 }
 
