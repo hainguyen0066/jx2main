@@ -94,14 +94,44 @@ class KnbExchangeController extends Controller
     public function exchange(Request $request, GameApiService $gameApi, KnbExchangeSettlementService $settlement): JsonResponse
     {
         $validated = $request->validate([
-            'point' => ['required', 'integer', Rule::in(array_column(Deposit::packages(), 'point'))],
+            'point' => [
+                'required',
+                'integer',
+                'min:' . KnbExchange::POINT_PER_KNB,
+                'max:2000000000',
+                function ($attribute, $value, $fail) {
+                    if ($value % KnbExchange::POINT_PER_KNB !== 0) {
+                        $fail('Số KPoint đổi phải là bội số của ' . KnbExchange::POINT_PER_KNB . ' (10 KPoint = 1 KNB).');
+                    }
+                },
+            ],
         ], [
-            'point.in' => 'Mức đổi không hợp lệ, vui lòng chọn lại.',
+            'point.required' => 'Vui lòng chọn hoặc nhập số KPoint muốn đổi.',
+            'point.integer'  => 'Số KPoint phải là số nguyên hợp lệ.',
+            'point.min'      => 'Số KPoint tối thiểu để đổi là ' . KnbExchange::POINT_PER_KNB . ' KPoint (1 KNB).',
+            'point.max'      => 'Số KPoint vượt quá giới hạn tối đa cho phép.',
         ]);
 
         $point = (int) $validated['point'];
         $knb   = intdiv($point, KnbExchange::POINT_PER_KNB);
         $user  = $request->user();
+
+        // 1. Kiểm tra tài khoản game
+        if (empty($user->username)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản chưa có tên đăng nhập game.',
+            ], 422);
+        }
+
+        // 2. Bảo mật an toàn: Kiểm tra trực tiếp số dư trong DB trước khi xử lý
+        $freshBalance = (int) User::query()->whereKey($user->id)->value('xu_balance');
+        if ($freshBalance < $point) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Số dư KPoint không đủ. Hiện bạn có ' . number_format($freshBalance) . ' KPoint.',
+            ], 422);
+        }
 
         // Mỗi user chỉ 1 lệnh đổi chạy tại 1 thời điểm: request trùng (double click,
         // script gắn 2 lần...) bị từ chối thay vì tạo giao dịch thứ 2 trừ Point lần nữa.
@@ -135,9 +165,10 @@ class KnbExchangeController extends Controller
 
         try {
             $exchange = DB::transaction(function () use ($user, $point, $knb) {
+                // Khóa hàng trong DB (lockForUpdate) chống race condition và fake số dư
                 $locked = User::query()->whereKey($user->id)->lockForUpdate()->first();
 
-                if ($locked->xu_balance < $point) {
+                if (! $locked || $locked->xu_balance < $point) {
                     throw new \RuntimeException('insufficient_balance');
                 }
 
@@ -157,7 +188,7 @@ class KnbExchangeController extends Controller
             });
         } catch (\RuntimeException $e) {
             if ($e->getMessage() === 'insufficient_balance') {
-                return response()->json(['success' => false, 'message' => 'Số dư Point không đủ.']);
+                return response()->json(['success' => false, 'message' => 'Số dư KPoint trong hệ thống không đủ để đổi.']);
             }
 
             throw $e;
