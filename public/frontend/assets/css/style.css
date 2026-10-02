@@ -2886,3 +2886,56 @@ a .submit{
   }
 }
 /* End: Popup video giới thiệu môn phái */
+
+/* Bài viết ghim */
+.pinned-star {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-right: 6px;
+  flex-shrink: 0;
+  fill: #ffb703;
+  stroke: #92400e;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  animation: starBlink 0.9s ease-in-out infinite;
+}
+
+.main-title .pinned-star {
+  width: 24px;
+  height: 24px;
+  vertical-align: -4px;
+  margin-right: 8px;
+}
+
+@keyframes starBlink {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(255, 190, 0, 1)) drop-shadow(0 0 9px rgba(255, 110, 0, 0.8)) brightness(1.25);
+  }
+  50% {
+    opacity: 0.15;
+    filter: drop-shadow(0 0 0 transparent) brightness(0.85);
+  }
+}
+
+/* Căn thẳng hàng dọc các tiêu đề khi danh sách có bài ghim */
+.content-tintuc p.with-pinned-align,
+.daily-content-text p.with-pinned-align {
+  position: relative;
+  padding-left: 30px;
+  box-sizing: border-box;
+}
+
+.content-tintuc p.with-pinned-align .pinned-star,
+.daily-content-text p.with-pinned-align .pinned-star {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -9px;
+  margin-right: 0;
+}
+
+
+
