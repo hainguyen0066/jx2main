@@ -25,7 +25,6 @@ class HomeController extends Controller
             ->with(['posts' => function ($query) {
                 $query->published()
                     ->orderByDesc('is_pinned')
-                    ->orderByDesc('is_featured')
                     ->latest('published_at')
                     ->latest('id')
                     ->limit(5);
