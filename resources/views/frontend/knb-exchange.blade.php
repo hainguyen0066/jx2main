@@ -18,18 +18,12 @@
     .knb-panel { max-width: 900px; width: 94%; margin: 2vw auto 0; box-sizing: border-box; text-align: left; }
 
     .knb-row { font-size: clamp(14px, .95vw, 18px); color: #4a1e00; margin: .5rem 0; }
-    .knb-check-btn {
-        margin: 1rem 0; padding: clamp(10px, .55vw, 14px) clamp(18px, 1.4vw, 26px);
-        background: #E9B164; border: 1.5px solid #c8913a;
-        border-radius: 8px; cursor: pointer; font-size: clamp(14px, .9vw, 17px); color: #4a1e00; font-weight: 600;
-    }
-    .knb-check-result { font-size: clamp(13px, .85vw, 16px); min-height: 1.2em; margin-bottom: 1rem; }
 
     .knb-tier-grid {
-        display: none;
+        display: grid;
         grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
         gap: clamp(10px, .8vw, 16px);
-        margin-bottom: 1.2rem;
+        margin: 1.2rem 0;
     }
     .knb-tier-btn {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
@@ -71,9 +65,6 @@
             <div class="knb-row">Số dư hiện tại: <strong id="knb-balance">{{ number_format($user->xu_balance) }}</strong> KPoint</div>
             <div class="knb-row"><a href="{{ route('account.knb.history') }}" style="color:#703D00; text-decoration:underline;">Xem lịch sử đổi KPoint</a></div>
 
-            <button type="button" id="knb-check-btn" class="knb-check-btn">Kiểm tra tài khoản</button>
-            <p id="knb-check-result" class="knb-check-result"></p>
-
             <div class="knb-tier-grid" id="knb-tier-grid">
                 @foreach ($packages as $pkg)
                     <button type="button" class="knb-tier-btn"
@@ -105,7 +96,6 @@
 @push('scripts')
 <script>
 (function ($) {
-    var checkPassed = false;
     var selectedPoint = null;
 
     function errorMessage(xhr, fallback) {
@@ -117,41 +107,18 @@
         return (json && json.message) || fallback;
     }
 
-    $(document).on('click', '#knb-check-btn', function () {
-        var $btn = $(this);
-        $btn.prop('disabled', true).text('Đang kiểm tra...');
-
-        $.post('{{ route('account.knb.check') }}', { _token: '{{ csrf_token() }}' })
-            .done(function (res) {
-                if (res.success) {
-                    checkPassed = true;
-                    $('#knb-check-result').css('color', '#27ae60').text('Tài khoản hợp lệ, chọn mức đổi bên dưới.');
-                    $('#knb-tier-grid').css('display', 'grid');
-                } else {
-                    checkPassed = false;
-                    $('#knb-check-result').css('color', '#c00').text(res.message || 'Không kiểm tra được tài khoản.');
-                }
-            })
-            .fail(function (xhr) {
-                $('#knb-check-result').css('color', '#c00').text(errorMessage(xhr, 'Lỗi kết nối, vui lòng thử lại.'));
-            })
-            .always(function () {
-                $btn.prop('disabled', false).text('Kiểm tra tài khoản');
-            });
-    });
-
     $(document).on('click', '.knb-tier-btn', function () {
         $('.knb-tier-btn').removeClass('selected');
         $(this).addClass('selected');
         selectedPoint = $(this).data('point');
-        $('#knb-submit-btn').prop('disabled', !checkPassed);
+        $('#knb-submit-btn').prop('disabled', false);
     });
 
     // Namespace ".knb" + off() trước: dù script bị nạp 2 lần cũng chỉ còn 1 handler.
     // Cờ window.__knbSubmitting chặn gửi request thứ 2 khi request đầu chưa xong.
     $(document).off('click.knb', '#knb-submit-btn').on('click.knb', '#knb-submit-btn', function (e) {
         e.stopImmediatePropagation();
-        if (!selectedPoint || !checkPassed || window.__knbSubmitting) return;
+        if (!selectedPoint || window.__knbSubmitting) return;
         window.__knbSubmitting = true;
 
         var $btn = $(this);
