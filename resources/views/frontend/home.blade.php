@@ -156,7 +156,14 @@
                                                         @forelse ($tab->posts as $post)
                                                             <div class='daily-content-text'>
                                                                 <a href="{{ route('news.show', $post->slug) }}">
-                                                                    <p class="{{ $hasPinned ? 'with-pinned-align' : '' }}">@if ($post->is_pinned)<svg class="pinned-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></svg>@endif{{ $post->title }}</p>
+                                                                    <p class="post-title-wrap {{ $hasPinned ? 'with-pinned-align' : '' }}">
+                                                                        @if ($post->is_pinned)
+                                                                            <svg class="pinned-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></svg>
+                                                                        @elseif ($hasPinned)
+                                                                            <span class="pinned-star-spacer" aria-hidden="true"></span>
+                                                                        @endif
+                                                                        <span class="post-title-text">{{ $post->title }}</span>
+                                                                    </p>
                                                                     <span>{{ $post->published_at?->format('d/m/Y') }}</span>
                                                                 </a>
                                                             </div>
