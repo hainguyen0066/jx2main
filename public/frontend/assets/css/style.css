@@ -2888,18 +2888,56 @@ a .submit{
 /* End: Popup video giới thiệu môn phái */
 
 /* Bài viết ghim */
+.content-detail .daily-content-text p.post-title-wrap,
+.content-tintuc p.post-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  float: none;
+  margin: 0 12px 0 0;
+  padding: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.content-detail .daily-content-text p.post-title-wrap .post-title-text,
+.content-tintuc p.post-title-wrap .post-title-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-content-text a > span,
+.content-tintuc a > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .pinned-star {
   display: inline-block;
   width: 18px;
   height: 18px;
-  vertical-align: -3px;
-  margin-right: 6px;
   flex-shrink: 0;
+  margin-right: 6px;
   fill: #ffb703;
   stroke: #92400e;
   stroke-width: 1.2px;
   stroke-linejoin: round;
-  animation: starBlink 0.9s ease-in-out infinite;
+  transform-origin: center center;
+  animation: starBlink 1.4s ease-in-out infinite;
+}
+
+.pinned-star-spacer {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-right: 6px;
+  visibility: hidden;
 }
 
 .main-title .pinned-star {
@@ -2912,29 +2950,56 @@ a .submit{
 @keyframes starBlink {
   0%, 100% {
     opacity: 1;
-    filter: drop-shadow(0 0 5px rgba(255, 190, 0, 1)) drop-shadow(0 0 9px rgba(255, 110, 0, 0.8)) brightness(1.25);
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgba(255, 180, 0, 0.9)) brightness(1.15);
   }
   50% {
-    opacity: 0.15;
-    filter: drop-shadow(0 0 0 transparent) brightness(0.85);
+    opacity: 0.8;
+    transform: scale(0.92);
+    filter: drop-shadow(0 0 1px rgba(255, 180, 0, 0.4)) brightness(1.0);
   }
 }
 
-/* Căn thẳng hàng dọc các tiêu đề khi danh sách có bài ghim */
-.content-tintuc p.with-pinned-align,
-.daily-content-text p.with-pinned-align {
+/* Fallback tương thích ngược khi p không dùng post-title-wrap */
+.content-tintuc p.with-pinned-align:not(.post-title-wrap),
+.daily-content-text p.with-pinned-align:not(.post-title-wrap) {
   position: relative;
-  padding-left: 30px;
+  padding-left: 26px;
   box-sizing: border-box;
 }
 
-.content-tintuc p.with-pinned-align .pinned-star,
-.daily-content-text p.with-pinned-align .pinned-star {
+.content-tintuc p.with-pinned-align:not(.post-title-wrap) .pinned-star,
+.daily-content-text p.with-pinned-align:not(.post-title-wrap) .pinned-star {
   position: absolute;
   left: 0;
   top: 50%;
-  margin-top: -9px;
+  transform: translateY(-50%);
+  margin-top: 0;
   margin-right: 0;
+}
+
+@media (max-width: 640px) {
+  .pinned-star,
+  .pinned-star-spacer {
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+  }
+  .main-title .pinned-star {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+    margin-right: 6px;
+  }
+}
+
+@media (max-width: 435px) {
+  .pinned-star,
+  .pinned-star-spacer {
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+  }
 }
 
 
