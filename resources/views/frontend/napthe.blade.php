@@ -16,8 +16,8 @@
 @push('styles')
 <style>
     /* Khung nạp: max-width theo px thay vì vw thuần — 56vw co lại còn ~210px trên
-       điện thoại 375px, quá chật để bấm. width:94% + cap px vừa rộng vừa co giãn tốt. */
-    .napthe-panel { max-width: 900px; width: 94%; margin: 2vw auto 0; box-sizing: border-box; }
+       điện thoại 375px, quá chật để bấm. width:75% + cap px vừa rộng vừa co giãn tốt. */
+    .napthe-panel { max-width: 900px; width: 75%; margin: 2vw auto 0; box-sizing: border-box; }
     /* Desktop: khung giấy (bg-detail-ct.jpg giãn 100% ngang) chỉ rộng ~60vw => không cho khung nạp rộng hơn
        khung hướng dẫn phía trên (56vw), tránh tràn ra ngoài viền giấy ở màn hình ~1000-1400px. */
     @media (min-width: 1001px) {
@@ -99,6 +99,20 @@
     .nt-preview__row img { width: 20px; height: 20px; }
     .nt-preview strong { color: #703D00; font-size: 15px; }
     .nt-preview .nt-arrow { color: #c8913a; font-weight: 800; }
+
+    .napthe-guest-msg {
+        font-size: .95vw;
+        color: #703D00;
+        text-align: center;
+        padding: 1vw 0;
+    }
+
+    @media (max-width: 1000px) {
+        .napthe-guest-msg {
+            font-size: 3vw;
+            padding: 2vw 0;
+        }
+    }
 
     @media (max-width: 480px) {
         .nt-wallet__amount { font-size: 22px; }
@@ -229,7 +243,7 @@
                     </button>
                 </form>
             @else
-                <p style="font-size:.95vw; color:#703D00; text-align:center; padding:1vw 0;">
+                <p class="napthe-guest-msg">
                     Vui lòng <a href="{{ route('login.page') }}" style="font-weight:700;">đăng nhập</a> để nạp Point qua VNPay.
                 </p>
             @endauth
