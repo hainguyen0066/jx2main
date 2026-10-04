@@ -87,7 +87,7 @@ class UserAccountController extends Controller
     }
 
     /** AJAX — gửi OTP tới số điện thoại mới (cho user đang đăng nhập). */
-    public function sendPhoneOtp(Request $request): JsonResponse
+    public function sendPhoneOtp(Request $request, ZaloOAService $zalo): JsonResponse
     {
         $v = Validator::make($request->all(), [
             'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . Auth::id()],
@@ -106,32 +106,36 @@ class UserAccountController extends Controller
         // Kiểm tra cooldown
         $latest = PhoneVerification::findLatestByPhone($phone);
         if ($latest) {
-            $elapsed = now()->diffInSeconds($latest->created_at);
+            $elapsed = time() - $latest->created_at->getTimestamp();
             if ($elapsed < PhoneVerification::OTP_RESEND_INTERVAL) {
-                $wait = PhoneVerification::OTP_RESEND_INTERVAL - (int) $elapsed;
+                $wait = PhoneVerification::OTP_RESEND_INTERVAL - $elapsed;
                 return response()->json(['success' => false, 'message' => "Vui lòng đợi {$wait} giây trước khi gửi lại."]);
             }
         }
 
-        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        PhoneVerification::create([
+        $record = PhoneVerification::create([
             'phone'      => $phone,
             'otp'        => $otp,
             'verified'   => false,
             'attempts'   => 0,
-            'expired_at' => now()->addSeconds(PhoneVerification::OTP_EXPIRE_SECONDS)->timestamp,
+            'expired_at' => time() + PhoneVerification::OTP_EXPIRE_SECONDS,
         ]);
 
-        $zalo  = new ZaloOAService();
-        $result = $zalo->sendOTP($phone, $otp);
-
-        if (!($result['success'] ?? false)) {
-            PhoneVerification::where('phone', $phone)->latest('id')->first()?->delete();
-            return response()->json(['success' => false, 'message' => 'Không thể gửi OTP: ' . ($result['message'] ?? 'Lỗi không xác định.')]);
+        try {
+            $sent = $zalo->sendOTP($phone, $otp);
+        } catch (\Throwable $e) {
+            Log::error('sendPhoneOtp: ' . $e->getMessage());
+            $sent = false;
         }
 
-        return response()->json(['success' => true, 'message' => 'OTP đã được gửi.']);
+        if (! $sent) {
+            $record->delete();
+            return response()->json(['success' => false, 'message' => 'Không thể gửi mã OTP qua Zalo. Vui lòng thử lại sau ít phút.']);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Mã OTP đã được gửi tới Zalo của bạn.']);
     }
 
     /** AJAX — xác minh OTP và lưu số điện thoại mới. */
@@ -144,7 +148,7 @@ class UserAccountController extends Controller
 
         $record = PhoneVerification::findLatestByPhone($request->phone);
 
-        if (!$record || $record->expired_at < now()->timestamp) {
+        if (!$record || $record->expired_at < time()) {
             return response()->json(['success' => false, 'message' => 'OTP đã hết hạn. Vui lòng gửi lại.'], 422);
         }
         if ($record->attempts >= PhoneVerification::MAX_ATTEMPTS) {
