@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Deposit;
 use App\Models\PhoneVerification;
+use App\Models\Setting;
+use App\Models\User;
 use App\Services\GameApiService;
 use App\Services\ZaloOAService;
 use Illuminate\Http\JsonResponse;
@@ -95,11 +97,10 @@ class UserAccountController extends Controller
         $user = Auth::user();
 
         $v = Validator::make($request->all(), [
-            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . $user->id],
+            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/'],
         ], [
             'phone.required' => 'Vui lòng nhập số điện thoại mới.',
             'phone.regex'    => 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).',
-            'phone.unique'   => 'Số điện thoại đã được sử dụng bởi tài khoản khác.',
         ]);
 
         if ($v->fails()) {
@@ -108,6 +109,11 @@ class UserAccountController extends Controller
 
         if (!empty($user->phone) && $request->phone === $user->phone) {
             return response()->json(['success' => false, 'message' => 'Số điện thoại mới phải khác số điện thoại hiện tại.'], 422);
+        }
+
+        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại
+        if ($limitError = $this->checkPhoneAccountLimit($request->phone, $user->id)) {
+            return response()->json(['success' => false, 'message' => $limitError], 422);
         }
 
         // Nếu đã có số cũ: gửi OTP về số CŨ. Nếu chưa có: gửi về số MỚI.
@@ -167,12 +173,11 @@ class UserAccountController extends Controller
         $user = Auth::user();
 
         $v = Validator::make($request->all(), [
-            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . $user->id],
+            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/'],
             'otp'   => ['required', 'string', 'size:6'],
         ], [
             'phone.required' => 'Vui lòng nhập số điện thoại mới.',
             'phone.regex'    => 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).',
-            'phone.unique'   => 'Số điện thoại đã được sử dụng bởi tài khoản khác.',
             'otp.required'   => 'Vui lòng nhập mã OTP.',
             'otp.size'       => 'Mã OTP phải gồm 6 chữ số.',
         ]);
@@ -183,6 +188,11 @@ class UserAccountController extends Controller
 
         if (!empty($user->phone) && $request->phone === $user->phone) {
             return response()->json(['success' => false, 'message' => 'Số điện thoại mới phải khác số điện thoại hiện tại.'], 422);
+        }
+
+        // Kiểm tra lại giới hạn số tài khoản trên mỗi số điện thoại trước khi lưu
+        if ($limitError = $this->checkPhoneAccountLimit($request->phone, $user->id)) {
+            return response()->json(['success' => false, 'message' => $limitError], 422);
         }
 
         // Số đã nhận OTP
@@ -323,6 +333,25 @@ class UserAccountController extends Controller
             !empty($user->gender),
         ];
         return (int) round(count(array_filter($checks)) / count($checks) * 100);
+    }
+
+    /**
+     * Kiểm tra giới hạn số tài khoản liên kết trên mỗi số điện thoại.
+     * Trả về chuỗi thông báo lỗi nếu vượt quá giới hạn, hoặc null nếu hợp lệ.
+     */
+    private function checkPhoneAccountLimit(string $phone, int $currentUserId): ?string
+    {
+        $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
+        $usedCount = User::query()
+            ->where('phone', $phone)
+            ->where('id', '!=', $currentUserId)
+            ->count();
+
+        if ($usedCount >= $maxPhone) {
+            return "Số điện thoại này đã đạt giới hạn tối đa {$maxPhone} tài khoản liên kết.";
+        }
+
+        return null;
     }
 
     public static function maskPhone(?string $phone): string
