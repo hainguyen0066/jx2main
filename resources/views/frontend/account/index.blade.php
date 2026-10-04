@@ -160,9 +160,14 @@
     </div>
     <div class="acc-field__panel" id="acc-panel-phone" style="display:none">
         <div class="acc-inline-panel">
-            {{-- Bước 1: nhập số điện thoại --}}
+            {{-- Bước 1: Nhập số mới & bấm gửi OTP --}}
             <div id="acc-phone-s1">
-                <div class="acc-inline-label">Nhập số điện thoại mới để xác minh qua OTP</div>
+                <div class="acc-inline-label" id="acc-phone-label">
+                    {{ !empty($user->phone) ? 'Nhập số điện thoại mới' : 'Nhập số điện thoại để xác minh qua OTP' }}
+                </div>
+                <p id="acc-phone-hint" style="font-size:13px;color:#6b7280;margin:0 0 8px 0;line-height:1.4;{{ !empty($user->phone) ? '' : 'display:none' }}">
+                    Mã OTP xác nhận sẽ được gửi về số hiện tại (<strong id="acc-phone-hint-num">{{ $phoneMasked }}</strong>) qua Zalo.
+                </p>
                 <div class="acc-inline-row">
                     <input type="tel" id="acc-input-phone" class="acc-inline-input"
                            placeholder="0xxxxxxxxx" maxlength="11">
@@ -170,15 +175,20 @@
                 </div>
                 <div class="acc-inline-error" id="acc-err-phone"></div>
             </div>
-            {{-- Bước 2: nhập OTP --}}
+
+            {{-- Bước 2: Nhập mã OTP đã gửi về số cũ để xác nhận đổi sang số mới --}}
             <div id="acc-phone-s2" style="display:none">
-                <p class="acc-otp-msg">OTP đã gửi đến <strong id="acc-phone-display"></strong> qua Zalo.</p>
+                <p class="acc-otp-msg">
+                    Mã OTP đã gửi đến <strong id="acc-phone-target">{{ !empty($user->phone) ? $phoneMasked : '' }}</strong> qua Zalo.
+                </p>
                 <div class="acc-inline-row">
                     <input type="text" id="acc-input-otp" class="acc-inline-input"
                            placeholder="Mã OTP 6 số" maxlength="6"
                            style="letter-spacing:4px;text-align:center;max-width:160px"
                            inputmode="numeric">
-                    <button id="acc-btn-verify" class="acc-btn acc-btn--sm" onclick="accVerifyOtp()">Xác minh</button>
+                    <button id="acc-btn-verify" class="acc-btn acc-btn--sm" onclick="accVerifyPhoneOtp()">
+                        {{ !empty($user->phone) ? 'Xác nhận đổi số' : 'Xác minh' }}
+                    </button>
                 </div>
                 <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                     <span id="acc-otp-timer" class="acc-otp-timer"></span>
@@ -187,6 +197,7 @@
                 </div>
                 <div class="acc-inline-error" id="acc-err-otp"></div>
             </div>
+
             <div class="acc-inline-actions" style="margin-top:12px">
                 <button class="acc-btn acc-btn--ghost acc-btn--sm" onclick="accClosePanel('phone')">Hủy</button>
             </div>

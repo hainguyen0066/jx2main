@@ -86,13 +86,18 @@ class UserAccountController extends Controller
         return response()->json(['success' => true, 'message' => 'Cập nhật thành công.']);
     }
 
-    /** AJAX — gửi OTP tới số điện thoại mới (cho user đang đăng nhập). */
+    /** AJAX — Gửi OTP đổi/liên kết số điện thoại:
+     * - Nếu tài khoản ĐÃ CÓ số điện thoại: gửi OTP về số HIỆN TẠI để xác thực chính chủ.
+     * - Nếu tài khoản CHƯA CÓ số điện thoại: gửi OTP về số MỚI vừa nhập để xác minh.
+     */
     public function sendPhoneOtp(Request $request, ZaloOAService $zalo): JsonResponse
     {
+        $user = Auth::user();
+
         $v = Validator::make($request->all(), [
-            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . Auth::id()],
+            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . $user->id],
         ], [
-            'phone.required' => 'Vui lòng nhập số điện thoại.',
+            'phone.required' => 'Vui lòng nhập số điện thoại mới.',
             'phone.regex'    => 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).',
             'phone.unique'   => 'Số điện thoại đã được sử dụng bởi tài khoản khác.',
         ]);
@@ -101,10 +106,15 @@ class UserAccountController extends Controller
             return response()->json(['success' => false, 'message' => $v->errors()->first('phone')], 422);
         }
 
-        $phone = $request->phone;
+        if (!empty($user->phone) && $request->phone === $user->phone) {
+            return response()->json(['success' => false, 'message' => 'Số điện thoại mới phải khác số điện thoại hiện tại.'], 422);
+        }
 
-        // Kiểm tra cooldown
-        $latest = PhoneVerification::findLatestByPhone($phone);
+        // Nếu đã có số cũ: gửi OTP về số CŨ. Nếu chưa có: gửi về số MỚI.
+        $targetPhone = !empty($user->phone) ? $user->phone : $request->phone;
+
+        // Kiểm tra cooldown trên số nhận OTP
+        $latest = PhoneVerification::findLatestByPhone($targetPhone);
         if ($latest) {
             $elapsed = time() - $latest->created_at->getTimestamp();
             if ($elapsed < PhoneVerification::OTP_RESEND_INTERVAL) {
@@ -116,7 +126,7 @@ class UserAccountController extends Controller
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $record = PhoneVerification::create([
-            'phone'      => $phone,
+            'phone'      => $targetPhone,
             'otp'        => $otp,
             'verified'   => false,
             'attempts'   => 0,
@@ -124,7 +134,7 @@ class UserAccountController extends Controller
         ]);
 
         try {
-            $sent = $zalo->sendOTP($phone, $otp);
+            $sent = $zalo->sendOTP($targetPhone, $otp);
         } catch (\Throwable $e) {
             Log::error('sendPhoneOtp: ' . $e->getMessage());
             $sent = false;
@@ -135,18 +145,49 @@ class UserAccountController extends Controller
             return response()->json(['success' => false, 'message' => 'Không thể gửi mã OTP qua Zalo. Vui lòng thử lại sau ít phút.']);
         }
 
-        return response()->json(['success' => true, 'message' => 'Mã OTP đã được gửi tới Zalo của bạn.']);
+        $targetMasked = self::maskPhone($targetPhone);
+        $msg = !empty($user->phone)
+            ? "Mã OTP xác nhận đã được gửi về số hiện tại ({$targetMasked}) qua Zalo."
+            : "Mã OTP đã được gửi tới số {$targetMasked} qua Zalo.";
+
+        return response()->json([
+            'success'      => true,
+            'message'      => $msg,
+            'target_phone' => $targetMasked,
+        ]);
     }
 
-    /** AJAX — xác minh OTP và lưu số điện thoại mới. */
+    /** AJAX — Xác minh OTP và lưu số điện thoại mới:
+     * - Nếu tài khoản ĐÃ CÓ số điện thoại: kiểm tra OTP của số HIỆN TẠI.
+     * - Nếu tài khoản CHƯA CÓ số điện thoại: kiểm tra OTP của số MỚI.
+     */
     public function verifyPhoneOtp(Request $request): JsonResponse
     {
-        $request->validate([
-            'phone' => ['required', 'string'],
+        $user = Auth::user();
+
+        $v = Validator::make($request->all(), [
+            'phone' => ['required', 'regex:/^(09|03|05|07|08)[0-9]{8}$/', 'unique:users,phone,' . $user->id],
             'otp'   => ['required', 'string', 'size:6'],
+        ], [
+            'phone.required' => 'Vui lòng nhập số điện thoại mới.',
+            'phone.regex'    => 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).',
+            'phone.unique'   => 'Số điện thoại đã được sử dụng bởi tài khoản khác.',
+            'otp.required'   => 'Vui lòng nhập mã OTP.',
+            'otp.size'       => 'Mã OTP phải gồm 6 chữ số.',
         ]);
 
-        $record = PhoneVerification::findLatestByPhone($request->phone);
+        if ($v->fails()) {
+            return response()->json(['success' => false, 'message' => $v->errors()->first()], 422);
+        }
+
+        if (!empty($user->phone) && $request->phone === $user->phone) {
+            return response()->json(['success' => false, 'message' => 'Số điện thoại mới phải khác số điện thoại hiện tại.'], 422);
+        }
+
+        // Số đã nhận OTP
+        $targetPhone = !empty($user->phone) ? $user->phone : $request->phone;
+
+        $record = PhoneVerification::findLatestByPhone($targetPhone);
 
         if (!$record || $record->expired_at < time()) {
             return response()->json(['success' => false, 'message' => 'OTP đã hết hạn. Vui lòng gửi lại.'], 422);
@@ -160,10 +201,18 @@ class UserAccountController extends Controller
             return response()->json(['success' => false, 'message' => "OTP không đúng. Còn {$remaining} lần thử."], 422);
         }
 
-        Auth::user()->update(['phone' => $request->phone]);
-        PhoneVerification::where('phone', $request->phone)->delete();
+        // Cập nhật số điện thoại mới cho user
+        $newPhone = $request->phone;
+        $user->update(['phone' => $newPhone]);
 
-        return response()->json(['success' => true, 'message' => 'Cập nhật số điện thoại thành công.']);
+        // Dọn dẹp bản ghi OTP
+        PhoneVerification::where('phone', $targetPhone)->delete();
+
+        return response()->json([
+            'success'      => true,
+            'message'      => 'Cập nhật số điện thoại thành công.',
+            'phone_masked' => self::maskPhone($newPhone),
+        ]);
     }
 
     public function security(): View

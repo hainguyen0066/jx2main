@@ -129,8 +129,8 @@
             if (data.success) {
                 hide('acc-phone-s1');
                 show('acc-phone-s2');
-                var disp = document.getElementById('acc-phone-display');
-                if (disp) disp.textContent = phone;
+                var targetEl = document.getElementById('acc-phone-target');
+                if (targetEl) targetEl.textContent = data.target_phone || phone;
                 accOtpCountdown();
             } else {
                 showErr('acc-err-phone', data.message || 'Không thể gửi OTP.');
@@ -152,7 +152,7 @@
 
     function accOtpCountdown() {
         var secs = 300;
-        var timerEl  = document.getElementById('acc-otp-timer');
+        var timerEl   = document.getElementById('acc-otp-timer');
         var resendBtn = document.getElementById('acc-btn-resend');
         if (resendBtn) resendBtn.style.display = 'none';
         if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
@@ -174,7 +174,7 @@
         _phoneOtpTimer = setInterval(tick, 1000);
     }
 
-    window.accVerifyOtp = function () {
+    window.accVerifyOtp = window.accVerifyPhoneOtp = function () {
         var phone = document.getElementById('acc-input-phone').value.trim();
         var otp   = document.getElementById('acc-input-otp').value.trim();
         hideErr('acc-err-otp');
@@ -192,27 +192,48 @@
         })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-            if (btn) { btn.disabled = false; btn.textContent = 'Xác minh'; }
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = document.getElementById('acc-val-phone')?.textContent?.indexOf('Chưa có') === -1 ? 'Xác nhận đổi số' : 'Xác minh';
+            }
             if (data.success) {
                 if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
-                var masked = phone.slice(0, 3) + '*****' + phone.slice(-3);
+                var masked = data.phone_masked || (phone.slice(0, 3) + '*****' + phone.slice(-3));
                 var valEl = document.getElementById('acc-val-phone');
                 if (valEl) valEl.textContent = masked;
                 var dotEl = document.querySelector('[data-field="phone"] .acc-field__dot');
                 if (dotEl) dotEl.className = 'acc-field__dot acc-field__dot--ok';
+
+                // Cập nhật số điện thoại hiện tại trong dòng hướng dẫn ở Bước 1
+                var hintNum = document.getElementById('acc-phone-hint-num');
+                if (hintNum) hintNum.textContent = masked;
+                var hintEl = document.getElementById('acc-phone-hint');
+                if (hintEl) hintEl.style.display = '';
+                var labelEl = document.getElementById('acc-phone-label');
+                if (labelEl) labelEl.textContent = 'Nhập số điện thoại mới';
+
+                var targetEl = document.getElementById('acc-phone-target');
+                if (targetEl) targetEl.textContent = masked;
+
                 window.accClosePanel('phone');
                 accUpdateCompletion();
+
                 // reset steps for next open
                 show('acc-phone-s1');
                 hide('acc-phone-s2');
-                document.getElementById('acc-input-phone').value = '';
-                document.getElementById('acc-input-otp').value   = '';
+                var inpPhone = document.getElementById('acc-input-phone');
+                var inpOtp = document.getElementById('acc-input-otp');
+                if (inpPhone) inpPhone.value = '';
+                if (inpOtp) inpOtp.value = '';
             } else {
                 showErr('acc-err-otp', data.message || 'OTP không đúng.');
             }
         })
         .catch(function () {
-            if (btn) { btn.disabled = false; btn.textContent = 'Xác minh'; }
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Xác nhận';
+            }
             showErr('acc-err-otp', 'Có lỗi xảy ra. Vui lòng thử lại.');
         });
     };
