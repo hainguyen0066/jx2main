@@ -142,7 +142,8 @@ class UserAccountController extends Controller
 
         if (! $sent) {
             $record->delete();
-            return response()->json(['success' => false, 'message' => 'Không thể gửi mã OTP qua Zalo. Vui lòng thử lại sau ít phút.']);
+            $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi mã OTP qua Zalo. Vui lòng thử lại sau ít phút.';
+            return response()->json(['success' => false, 'message' => $errorMsg]);
         }
 
         $targetMasked = self::maskPhone($targetPhone);
