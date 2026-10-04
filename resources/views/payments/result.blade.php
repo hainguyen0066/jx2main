@@ -73,5 +73,34 @@
         ],
     })
 
+    @if ($state === 'success')
+        {{-- Popup: Nạp KPoint thành công, hỏi đổi sang KNB --}}
+        <div id="pop-deposit-success" role="dialog" aria-modal="true"
+             style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;">
+            <div style="background:linear-gradient(180deg, #FFFCED 0%, #fbf1d6 100%);border:2px solid #E9B164;border-radius:18px;max-width:460px;width:100%;padding:28px 24px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative;">
+                <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #6ee7a8 0%, #22a860 55%, #127a41 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(34,168,96,.15);">
+                    <svg width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>
+                    </svg>
+                </div>
+                <h3 style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1c7a43;">Nạp KPoint Thành Công!</h3>
+                <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#4a1e00;">
+                    Đã nạp KPoint thành công, bạn có muốn đổi thành KNB không?
+                </p>
+                <div style="display:flex;gap:12px;justify-content:center;">
+                    <button type="button" onclick="document.getElementById('pop-deposit-success').style.display='none'"
+                            style="padding:10px 18px;border-radius:10px;background:#f3f4f6;color:#4b5563;font-weight:700;font-size:14px;border:1px solid #d1d5db;cursor:pointer;">
+                        Để sau
+                    </button>
+                    <a href="{{ route('account.knb.page') }}"
+                       style="display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:10px;background:linear-gradient(180deg,#f0bb55 0%,#c07820 100%);color:#fff;font-weight:800;font-size:14px;text-decoration:none;border:none;box-shadow:0 4px 12px rgba(192,120,32,.35);">
+                        <img src="{{ asset('frontend/assets/images/knb-icon.png') }}" style="width:20px;height:20px;object-fit:contain;" alt="">
+                        Đổi KNB ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="footer-detail"></div>
 @endsection

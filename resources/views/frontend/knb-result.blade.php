@@ -30,13 +30,13 @@
     @include('frontend.partials._result_card', match ($state) {
         'success' => [
             'state'    => 'success',
-            'title'    => 'Đổi KNB thành công!',
-            'subtitle' => 'KNB đã được chuyển vào tài khoản game của bạn.',
+            'title'    => 'Đã nạp KNB thành công!',
+            'subtitle' => 'Vui lòng thoát game và đăng nhập lại. Rút KNB tại Võ Lâm Kim Bài -> chọn Tiền Trang để rút.',
             'amount'   => $exchange->knb_amount,
             'unit'     => 'KNB',
             'icon'     => 'images/knb-icon.png',
             'rows'     => $rows,
-            'note'     => 'Vào game và mở túi đồ để kiểm tra KNB. Nếu sau vài phút chưa thấy, hãy liên hệ hỗ trợ kèm mã giao dịch.',
+            'note'     => 'Hướng dẫn: Thoát game và đăng nhập lại. Rút KNB tại Võ Lâm Kim Bài -> chọn Tiền Trang để rút.',
             'primary'  => 'knb',
         ],
         'pending' => [

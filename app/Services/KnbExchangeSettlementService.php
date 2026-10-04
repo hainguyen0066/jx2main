@@ -37,7 +37,11 @@ class KnbExchangeSettlementService
             $exchange->status = 'completed';
             $exchange->save();
 
-            return ['success' => true, 'message' => 'Đổi KNB thành công.', 'knb' => $exchange->knb_amount];
+            return [
+                'success' => true,
+                'message' => 'Đã nạp KNB thành công, vui lòng thoát game và đăng nhập lại. Rút KNB tại Võ Lâm Kim Bài -> chọn Tiền Trang để rút.',
+                'knb' => $exchange->knb_amount,
+            ];
         }
 
         if (in_array($result['code'], self::NON_RETRYABLE_CODES, true)) {
