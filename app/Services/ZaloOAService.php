@@ -57,11 +57,27 @@ class ZaloOAService
         return $this->appId !== '' && $this->appSecret !== '' && $this->templateIdOtp !== '';
     }
 
+    private ?int $lastErrorCode = null;
+    private ?string $lastErrorMessage = null;
+
+    public function getLastErrorCode(): ?int
+    {
+        return $this->lastErrorCode;
+    }
+
+    public function getLastErrorMessage(): ?string
+    {
+        return $this->lastErrorMessage;
+    }
+
     /**
      * Gửi mã OTP tới số điện thoại qua Zalo ZNS.
      */
     public function sendOTP(string $phone, string $otp): bool
     {
+        $this->lastErrorCode = null;
+        $this->lastErrorMessage = null;
+
         // Chế độ TEST (ZALO_OA_FAKE_OTP=true trong .env): không gọi ZNS thật,
         // ghi OTP vào log để tester lấy mã. Tuyệt đối không bật trên live.
         if (config('services.zalo_oa.fake_otp')) {
@@ -88,7 +104,21 @@ class ZaloOAService
         $this->writeLog(self::ZNS_SEND_URL, $payload, $response);
 
         if (! isset($response['error']) || (int) $response['error'] !== 0) {
-            Log::error('Gửi OTP qua Zalo ZNS thất bại', ['response' => $response]);
+            $errorCode = isset($response['error']) ? (int) $response['error'] : -1;
+            $this->lastErrorCode = $errorCode;
+
+            if ($errorCode === -118) {
+                $this->lastErrorMessage = 'Số điện thoại chưa đăng ký Zalo vui lòng liên hệ BQT để hỗ trợ!';
+            } elseif ($errorCode === -108) {
+                $this->lastErrorMessage = 'Số điện thoại không hợp lệ, vui lòng kiểm tra lại!';
+            } else {
+                $this->lastErrorMessage = 'Không thể gửi mã OTP qua Zalo. Vui lòng thử lại sau ít phút.';
+            }
+
+            Log::error('Gửi OTP qua Zalo ZNS thất bại', [
+                'error_code' => $errorCode,
+                'response' => $response,
+            ]);
 
             return false;
         }

@@ -261,7 +261,8 @@ class RegisterController extends Controller
         if (! $sent) {
             $record->delete();
 
-            return ['ok' => false, 'message' => 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.'];
+            $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.';
+            return ['ok' => false, 'message' => $errorMsg];
         }
 
         return ['ok' => true];

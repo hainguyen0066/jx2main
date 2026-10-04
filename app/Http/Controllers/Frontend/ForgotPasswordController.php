@@ -100,7 +100,8 @@ class ForgotPasswordController extends Controller
         if (! $sent) {
             $record->delete();
 
-            return response()->json(['success' => false, 'message' => 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.']);
+            $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.';
+            return response()->json(['success' => false, 'message' => $errorMsg]);
         }
 
         return response()->json([

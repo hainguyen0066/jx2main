@@ -184,9 +184,10 @@ class AuthPopupController extends Controller
             // người dùng không nhận được, chặn oan lần gửi kế bởi throttle.
             $record->delete();
 
+            $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.';
             return response()->json([
                 'success' => false,
-                'message' => 'Không thể gửi OTP qua Zalo, vui lòng thử lại sau.',
+                'message' => $errorMsg,
             ]);
         }
 
