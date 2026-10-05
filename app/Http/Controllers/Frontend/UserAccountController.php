@@ -134,32 +134,10 @@ class UserAccountController extends Controller
         if (!empty($user->phone)) {
             $oldPhone = $user->phone;
 
-            // Bước 1: Kiểm tra xem số MỚI có Zalo hay không bằng cách bắn thử 1 mã kiểm tra sang số MỚI
-            // (Mã này chỉ để test xem Zalo có báo lỗi -118 chưa đăng ký Zalo hay không)
-            $testCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            // Sinh mã OTP và gửi DUY NHẤT về số HIỆN TẠI (số cũ) để xác thực chính chủ
+            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             try {
-                $sentNew = $zalo->sendOTP($newPhone, $testCode);
-            } catch (\Throwable $e) {
-                Log::error('sendPhoneOtp test new phone failed: ' . $e->getMessage());
-                $sentNew = false;
-            }
-
-            if (! $sentNew) {
-                if ($zalo->getLastErrorCode() === -118) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Số điện thoại mới chưa có Zalo. Vui lòng đăng ký Zalo để hoàn tất thay đổi qua số điện thoại này.',
-                    ], 422);
-                }
-
-                $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi tin nhắn tới số điện thoại mới qua Zalo.';
-                return response()->json(['success' => false, 'message' => $errorMsg], 422);
-            }
-
-            // Bước 2: Số mới ĐÃ CÓ Zalo hợp lệ -> Sinh mã OTP THẬT và gửi DUY NHẤT về số HIỆN TẠI (số cũ)
-            $realOtp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-            try {
-                $sentOld = $zalo->sendOTP($oldPhone, $realOtp);
+                $sentOld = $zalo->sendOTP($oldPhone, $otp);
             } catch (\Throwable $e) {
                 Log::error('sendPhoneOtp send old phone failed: ' . $e->getMessage());
                 $sentOld = false;
@@ -173,7 +151,7 @@ class UserAccountController extends Controller
                     ], 422);
                 }
 
-                $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi mã OTP về số điện thoại hiện tại.';
+                $errorMsg = $zalo->getLastErrorMessage() ?: 'Không thể gửi mã OTP về số điện thoại hiện tại. Vui lòng thử lại sau ít phút.';
                 return response()->json(['success' => false, 'message' => $errorMsg], 422);
             }
 
@@ -182,7 +160,7 @@ class UserAccountController extends Controller
 
             PhoneVerification::create([
                 'phone'      => $oldPhone,
-                'otp'        => $realOtp,
+                'otp'        => $otp,
                 'verified'   => false,
                 'attempts'   => 0,
                 'expired_at' => time() + PhoneVerification::OTP_EXPIRE_SECONDS,
