@@ -112,6 +112,16 @@
         var phone = document.getElementById('acc-input-phone').value.trim();
         hideErr('acc-err-phone');
 
+        if (!phone) {
+            showErr('acc-err-phone', 'Vui lòng nhập số điện thoại mới.');
+            return;
+        }
+
+        if (!/^(09|03|05|07|08)[0-9]{8}$/.test(phone)) {
+            showErr('acc-err-phone', 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).');
+            return;
+        }
+
         var btn = document.getElementById('acc-btn-sendotp');
         if (btn) { btn.disabled = true; btn.textContent = 'Đang gửi...'; }
 
