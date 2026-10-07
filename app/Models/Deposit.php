@@ -156,47 +156,70 @@ class Deposit extends Model
 
     /**
      * Đánh dấu giao dịch hoàn tất và cộng xu cho user trong cùng 1 DB transaction.
-     * Idempotent: giao dịch đã completed thì gọi lại không cộng trùng.
+     *
+     * Idempotent kể cả khi nhiều request chạy song song (IPN + return URL tới
+     * cùng một giây, VNPay retry IPN, lệnh vnpay:reconcile-pending...): việc
+     * chuyển pending → completed là một câu UPDATE có điều kiện, DB chỉ cho
+     * đúng một request đổi được dòng và chỉ request đó được cộng xu. Không
+     * được kiểm tra $this->status trong RAM — mỗi request giữ bản đọc cũ của
+     * riêng nó nên cả hai đều thấy "pending" (lỗi cộng 2 lần 10/2026).
      *
      * @param array|null $gatewayResponse payload callback từ cổng thanh toán (nếu có)
+     * @return bool true nếu chính lần gọi này đã cộng xu
      */
-    public function markCompleted(?array $gatewayResponse = null): void
+    public function markCompleted(?array $gatewayResponse = null): bool
     {
-        if ($this->status === 'completed') {
-            return;
-        }
-
-        DB::transaction(function () use ($gatewayResponse) {
-            $this->status = 'completed';
-
-            if ($gatewayResponse !== null) {
-                $this->gateway_response = $gatewayResponse;
+        $credited = DB::transaction(function () use ($gatewayResponse) {
+            if (! $this->claimPending('completed', $gatewayResponse)) {
+                return false;
             }
-
-            $this->save();
 
             if ($this->user_id !== null) {
-                // increment nguyên tử ở tầng SQL, tránh race khi 2 giao dịch cùng lúc.
                 User::query()->whereKey($this->user_id)->increment('xu_balance', $this->amount_received);
             }
+
+            return true;
         });
+
+        $this->refresh();
+
+        return $credited;
     }
 
     /**
-     * Đánh dấu giao dịch thất bại, lưu payload callback để đối soát.
+     * Đánh dấu giao dịch thất bại, lưu payload callback để đối soát. Chỉ áp
+     * dụng cho đơn còn pending — cùng lý do race như markCompleted(), không
+     * để một callback thất bại tới song song ghi đè đơn vừa được cộng xu.
+     *
+     * @return bool true nếu chính lần gọi này đã chuyển đơn sang failed
      */
-    public function markFailed(?array $gatewayResponse = null): void
+    public function markFailed(?array $gatewayResponse = null): bool
     {
-        if ($this->status === 'completed') {
-            return; // không hạ cấp giao dịch đã hoàn tất
-        }
+        $changed = $this->claimPending('failed', $gatewayResponse);
 
-        $this->status = 'failed';
+        $this->refresh();
+
+        return $changed;
+    }
+
+    /**
+     * Chuyển đơn từ pending sang $status bằng UPDATE có điều kiện.
+     * Trả về true nếu đúng 1 dòng được đổi (request này "thắng").
+     */
+    private function claimPending(string $status, ?array $gatewayResponse): bool
+    {
+        $changes = [
+            'status'     => $status,
+            'updated_at' => $this->freshTimestampString(),
+        ];
 
         if ($gatewayResponse !== null) {
-            $this->gateway_response = $gatewayResponse;
+            $changes['gateway_response'] = json_encode($gatewayResponse);
         }
 
-        $this->save();
+        return static::query()
+            ->whereKey($this->getKey())
+            ->where('status', 'pending')
+            ->update($changes) === 1;
     }
 }

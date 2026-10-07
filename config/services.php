@@ -48,6 +48,10 @@ return [
         'hash_secret' => env('VNPAY_HASH_SECRET', ''),
         'url' => env('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'),
         'return_url' => env('VNPAY_RETURN_URL', ''),
+        // Cho phép return URL cập nhật đơn + cộng xu. Chỉ bật ở local/sandbox,
+        // nơi VNPay không gọi được IPN vào máy. Production: CHỈ IPN được cộng
+        // xu, return URL chỉ hiển thị kết quả.
+        'credit_on_return' => (bool) env('VNPAY_CREDIT_ON_RETURN', env('APP_ENV') === 'local'),
     ],
 
     // Cổng thanh toán VNPT Money (VNPT Pay) v1.0.6.

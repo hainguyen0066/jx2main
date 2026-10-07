@@ -101,6 +101,9 @@ Route::prefix('payments')->name('payments.')->group(function () {
     // đọc tham số từ cả query lẫn body nên nhận method nào cũng xử lý đúng.
     Route::match(['get', 'post'], 'vnpay/ipn', [PaymentCallbackController::class, 'vnpayIpn'])->name('vnpay.ipn');
     Route::match(['get', 'post'], 'vnpay/return', [PaymentCallbackController::class, 'vnpayReturn'])->name('vnpay.return');
+    // Trang kết quả hỏi lại trạng thái đơn trong lúc chờ IPN cộng xu.
+    Route::get('vnpay/status/{txnRef}', [PaymentCallbackController::class, 'vnpayStatus'])
+        ->middleware(['auth', 'throttle:30,1'])->name('vnpay.status');
     Route::match(['get', 'post'], 'vnptpay/ipn', [PaymentCallbackController::class, 'vnptpayIpn'])->name('vnptpay.ipn');
 });
 
