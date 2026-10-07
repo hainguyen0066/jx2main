@@ -4,13 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\GameApiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -58,86 +53,20 @@ class UserController extends Controller
     }
 
     /**
-     * Khoá / mở khoá tài khoản và tất cả các tài khoản liên quan (cùng SĐT).
-     * Khi khoá: tự động rollpass ngẫu nhiên mới và đồng bộ đổi pass trong game.
+     * Khoá / mở khoá tài khoản. Không cho tự khoá chính mình.
      */
-    public function toggleStatus(Request $request, User $user, GameApiService $gameApi): RedirectResponse
+    public function toggleStatus(Request $request, User $user): RedirectResponse
     {
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'Không thể khoá tài khoản của chính bạn.');
         }
 
-        $newStatus = $user->status === 'locked' ? 'active' : 'locked';
-        $label = $newStatus === 'locked' ? 'khoá' : 'mở khoá';
+        // status ngoài Fillable, gán trực tiếp thuộc tính.
+        $user->status = $user->status === 'active' ? 'locked' : 'active';
+        $user->save();
 
-        // Lấy danh sách tài khoản cần xử lý (tài khoản này + tất cả tài khoản chung SĐT nếu có SĐT)
-        if (! empty($user->phone)) {
-            $targets = User::query()
-                ->where('phone', $user->phone)
-                ->where('role', '!=', 'admin') // Không khoá tài khoản Admin nếu vô tình trùng SĐT
-                ->get();
-        } else {
-            $targets = collect([$user]);
-        }
+        $label = $user->status === 'locked' ? 'khoá' : 'mở khoá';
 
-        $usernames = [];
-        $failedGamePass = [];
-
-        foreach ($targets as $target) {
-            $target->status = $newStatus;
-
-            // Nếu là hành động KHOÁ: tự động rollpass ngẫu nhiên mới (cả web lẫn game)
-            if ($newStatus === 'locked') {
-                $randomPassword = Str::lower(Str::random(4)) . rand(1000, 9999) . Str::lower(Str::random(2));
-
-                // 1. Đổi trong game nếu đã có tài khoản game (hoặc có username)
-                if (! empty($target->username)) {
-                    try {
-                        $gameResult = $gameApi->changePassword($target->username, $randomPassword);
-                        if (! $gameResult['ok']) {
-                            Log::warning("Khoá tài khoản: Đổi mật khẩu game cho {$target->username} thất bại: " . ($gameResult['message'] ?? ''));
-                            $failedGamePass[] = $target->username;
-                        } else {
-                            $target->markGameSynced();
-                        }
-                    } catch (\Throwable $e) {
-                        Log::error("Khoá tài khoản: Lỗi kết nối game API khi đổi pass cho {$target->username}: " . $e->getMessage());
-                        $failedGamePass[] = $target->username;
-                    }
-                }
-
-                // 2. Lưu mật khẩu mới trên web
-                $target->forceFill([
-                    'password'       => Hash::make($randomPassword),
-                    'plain_password' => $randomPassword,
-                ]);
-            }
-
-            $target->save();
-            $usernames[] = $target->username ?? $target->email ?? "#{$target->id}";
-        }
-
-        // Nếu là hành động KHOÁ: huỷ toàn bộ session web đang hoạt động của các tài khoản này
-        if ($newStatus === 'locked') {
-            try {
-                DB::table('sessions')->whereIn('user_id', $targets->pluck('id'))->delete();
-            } catch (\Throwable $e) {
-                Log::warning('Khoá tài khoản: Huỷ session web thất bại: ' . $e->getMessage());
-            }
-        }
-
-        $userListStr = implode(', ', $usernames);
-        $count = count($usernames);
-
-        if ($newStatus === 'locked') {
-            $msg = "Đã khoá {$count} tài khoản liên quan ({$userListStr}) và tự động đổi mật khẩu ngẫu nhiên mới.";
-            if (! empty($failedGamePass)) {
-                $msg .= " (Lưu ý: API game chưa đổi được pass cho: " . implode(', ', $failedGamePass) . ")";
-            }
-        } else {
-            $msg = "Đã mở khoá {$count} tài khoản liên quan ({$userListStr}). Mật khẩu hiện tại có thể xem trong hồ sơ từng tài khoản.";
-        }
-
-        return back()->with('status', $msg);
+        return back()->with('status', "Đã {$label} tài khoản {$user->email}.");
     }
 }
