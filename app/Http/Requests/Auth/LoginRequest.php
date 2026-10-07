@@ -52,6 +52,13 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
+        if (Auth::user()->status === 'locked') {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+            ]);
+        }
+
         // Đăng nhập đúng = mật khẩu rõ chắc chắn đúng → lưu lại cho user cũ chưa có.
         Auth::user()->rememberPlainPassword((string) $this->input('password'));
     }

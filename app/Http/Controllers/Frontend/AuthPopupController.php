@@ -83,6 +83,15 @@ class AuthPopupController extends Controller
         ]);
 
         $phone = $validated['phone'];
+
+        // Chặn nếu số điện thoại đã có tài khoản bị khoá
+        if (User::hasLockedAccountWithPhone($phone)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
+            ]);
+        }
+
         $max = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
 
         if (User::query()->where('phone', $phone)->count() >= $max) {
@@ -140,6 +149,14 @@ class AuthPopupController extends Controller
 
         $phone = $validated['phone'];
 
+        // Chặn nếu số điện thoại đã có tài khoản bị khoá
+        if (User::hasLockedAccountWithPhone($phone)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
+            ]);
+        }
+
         // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại
         $max = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
         if (User::query()->where('phone', $phone)->count() >= $max) {
@@ -191,7 +208,11 @@ class AuthPopupController extends Controller
             ]);
         }
 
-        return response()->json(['success' => true, 'message' => 'Đã gửi OTP qua Zalo.']);
+        $message = config('services.zalo_oa.fake_otp')
+            ? "Đã gửi OTP qua Zalo. (Mã test: {$otp})"
+            : 'Đã gửi OTP qua Zalo.';
+
+        return response()->json(['success' => true, 'message' => $message]);
     }
 
     /**
@@ -273,6 +294,14 @@ class AuthPopupController extends Controller
             'gender.required' => 'Vui lòng chọn giới tính.',
             'gender.in' => 'Vui lòng chọn giới tính.',
         ]);
+
+        // Chặn nếu số điện thoại đã có tài khoản bị khoá
+        if (User::hasLockedAccountWithPhone($validated['phone'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
+            ]);
+        }
 
         // Điểm mấu chốt: số điện thoại BẮT BUỘC đã xác thực OTP.
         // Chỉ bỏ qua khi admin tắt otp_required (dùng cho test local).
@@ -367,6 +396,17 @@ class AuthPopupController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Tên đăng nhập hoặc mật khẩu không đúng.',
+            ]);
+        }
+
+        if (Auth::user()->status === 'locked') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
             ]);
         }
 

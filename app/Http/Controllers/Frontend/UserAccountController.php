@@ -294,6 +294,10 @@ class UserAccountController extends Controller
 
         $user = Auth::user();
 
+        if ($user->status === 'locked') {
+            return back()->with('error', 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.');
+        }
+
         // API game không kiểm mật khẩu cũ — việc xác minh danh tính là của phía web.
         if (!Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'Mật khẩu hiện tại không đúng.']);
@@ -389,6 +393,10 @@ class UserAccountController extends Controller
      */
     private function checkPhoneAccountLimit(string $phone, int $currentUserId): ?string
     {
+        if (User::hasLockedAccountWithPhone($phone)) {
+            return 'Bạn có tài khoản bị khoá, không thể liên kết.';
+        }
+
         $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
         $usedCount = User::query()
             ->where('phone', $phone)
