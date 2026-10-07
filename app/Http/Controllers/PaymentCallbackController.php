@@ -110,13 +110,19 @@ class PaymentCallbackController extends Controller
                 return $respond(true, $deposit->id, '02', 'Order already confirmed', 'Đơn đã được xử lý trước đó');
             }
 
-            if ($vnpay->isSuccessResponse($params)) {
-                $deposit->markCompleted($params);
-                $note = 'Thanh toán thành công — đã cộng xu';
-            } else {
-                $deposit->markFailed($params);
-                $note = 'Gateway báo thất bại — đơn chuyển failed';
+            $applied = $vnpay->isSuccessResponse($params)
+                ? $deposit->markCompleted($params)
+                : $deposit->markFailed($params);
+
+            // Request song song (IPN retry, lệnh reconcile) đã xử lý đơn ngay
+            // trước đó — markCompleted() không cộng lần nữa.
+            if (! $applied) {
+                return $respond(true, $deposit->id, '02', 'Order already confirmed', 'Đơn đã được xử lý bởi request song song');
             }
+
+            $note = $deposit->status === 'completed'
+                ? 'Thanh toán thành công — đã cộng xu'
+                : 'Gateway báo thất bại — đơn chuyển failed';
 
             return $respond(true, $deposit->id, '00', 'Confirm success', $note);
         } catch (\Throwable $e) {
@@ -133,8 +139,14 @@ class PaymentCallbackController extends Controller
 
     /**
      * Return URL VNPay (trình duyệt người dùng quay về sau khi thanh toán).
-     * Chỉ hiển thị kết quả — việc cộng xu do IPN đảm nhiệm; nếu IPN đến trước
-     * thì ở đây chỉ đọc trạng thái, không cộng lại (markCompleted idempotent).
+     *
+     * Production: CHỈ hiển thị kết quả, không đổi trạng thái đơn — việc cộng
+     * xu thuộc về IPN (đúng đặc tả VNPay). Return và IPN thường tới cùng một
+     * giây; trước đây cả hai cùng cộng nên một số đơn bị cộng 2 lần. Đơn còn
+     * pending thì trang kết quả hiện "đang xác nhận" và tự hỏi vnpayStatus().
+     *
+     * Local/sandbox (services.vnpay.credit_on_return): VNPay không gọi được
+     * IPN vào máy nên vẫn xử lý tại đây — markCompleted() chống cộng trùng.
      */
     public function vnpayReturn(Request $request, VnpayService $vnpay): View
     {
@@ -153,15 +165,15 @@ class PaymentCallbackController extends Controller
                     ->where('gateway_transaction_id', $txnRef)
                     ->first();
 
-                // Môi trường local/sandbox không nhận được IPN (VNPay không gọi vào
-                // localhost) nên xử lý luôn tại return URL — chữ ký đã xác thực.
-                if ($deposit !== null && $deposit->status === 'pending') {
+                if ($deposit !== null && $deposit->status === 'pending' && config('services.vnpay.credit_on_return')) {
                     if ($vnpay->isSuccessResponse($params) && (int) ($params['vnp_Amount'] ?? 0) === $deposit->amount * 100) {
-                        $deposit->markCompleted($params);
-                        $message = 'Thanh toán thành công — đã cộng xu (xử lý tại return)';
+                        $message = $deposit->markCompleted($params)
+                            ? 'Thanh toán thành công — đã cộng xu (xử lý tại return)'
+                            : 'Đơn đã được IPN xử lý song song';
                     } else {
-                        $deposit->markFailed($params);
-                        $message = 'Gateway báo thất bại — đơn chuyển failed (xử lý tại return)';
+                        $message = $deposit->markFailed($params)
+                            ? 'Gateway báo thất bại — đơn chuyển failed (xử lý tại return)'
+                            : 'Đơn đã được IPN xử lý song song';
                     }
                 }
             }
@@ -196,6 +208,22 @@ class PaymentCallbackController extends Controller
             'success' => $valid && $vnpay->isSuccessResponse($params),
             'deposit' => $deposit?->fresh(),
         ]);
+    }
+
+    /**
+     * Trạng thái đơn nạp cho trang kết quả tự hỏi lại khi đang chờ IPN.
+     * Chỉ chủ đơn xem được; chỉ trả status, không lộ dữ liệu cổng.
+     */
+    public function vnpayStatus(Request $request, string $txnRef): JsonResponse
+    {
+        $deposit = Deposit::query()
+            ->where('gateway_transaction_id', $txnRef)
+            ->where('user_id', $request->user()->id)
+            ->first(['id', 'status']);
+
+        abort_if($deposit === null, 404);
+
+        return response()->json(['status' => $deposit->status]);
     }
 
     /**

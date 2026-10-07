@@ -55,7 +55,7 @@
             'unit'     => 'KPoint',
             'icon'     => 'images/icon_kpoint.png',
             'rows'     => $rows,
-            'note'     => 'KPoint thường được cộng trong vài giây. Tải lại trang hoặc xem "Lịch sử nạp" trong tài khoản; nếu sau vài phút chưa thấy, hãy liên hệ hỗ trợ kèm mã giao dịch.',
+            'note'     => 'KPoint thường được cộng trong vài giây, trang sẽ tự cập nhật. Nếu sau vài phút chưa thấy, xem "Lịch sử nạp" trong tài khoản hoặc liên hệ hỗ trợ kèm mã giao dịch.',
             'primary'  => 'deposit',
         ],
         default => [
@@ -104,3 +104,28 @@
 
     <div class="footer-detail"></div>
 @endsection
+
+@if ($state === 'pending' && $deposit?->gateway_transaction_id && auth()->check() && (int) auth()->id() === (int) $deposit->user_id)
+    @push('scripts')
+        <script>
+            // Return URL thường tới trước IPN vài giây: hỏi lại trạng thái đơn,
+            // khi IPN đã xử lý xong thì tải lại trang để hiện kết quả cuối.
+            (function () {
+                var url = @json(route('payments.vnpay.status', $deposit->gateway_transaction_id));
+                var tries = 0;
+                var timer = setInterval(function () {
+                    if (++tries > 20) { clearInterval(timer); return; }
+                    fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (data) {
+                            if (data && data.status !== 'pending') {
+                                clearInterval(timer);
+                                window.location.reload();
+                            }
+                        })
+                        .catch(function () {});
+                }, 3000);
+            })();
+        </script>
+    @endpush
+@endif
