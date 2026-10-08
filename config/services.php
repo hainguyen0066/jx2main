@@ -73,6 +73,14 @@ return [
         'timeout' => 10,
     ],
 
+    // API Kick người chơi GameServer v2
+    'game_kick' => [
+        'url' => env('GAME_KICK_API_URL', 'http://103.206.216.8:8090/v2/kick.php'),
+        'status_url' => env('GAME_KICK_STATUS_API_URL', 'http://103.206.216.8:8090/v2/kick_status.php'),
+        'key' => env('KICK_KEY', env('GAME_KICK_KEY', '')),
+        'timeout' => (int) env('GAME_KICK_TIMEOUT', 30),
+    ],
+
     // Zalo OA (ZNS) — gửi OTP xác thực số điện thoại khi đăng ký.
     // Bootstrap 1 lần: truy cập /zalo-authorize?key=<setup_key> để lấy token đầu tiên.
     'zalo_oa' => [

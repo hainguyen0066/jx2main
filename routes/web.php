@@ -80,6 +80,11 @@ Route::prefix('tai-khoan')->name('account.')->middleware('auth')->group(function
     Route::post('/dien-thoai/gui-otp',  [UserAccountController::class, 'sendPhoneOtp'])->middleware('throttle:5,1')->name('phone.otp.send');
     Route::post('/dien-thoai/xac-minh', [UserAccountController::class, 'verifyPhoneOtp'])->name('phone.otp.verify');
 
+    // Giải kẹt nhân vật (Kick acc khỏi game) - Chống spam tối đa 3 lần/phút
+    Route::post('/giai-ket/gui-otp',  [UserAccountController::class, 'sendKickOtp'])->middleware('throttle:3,1')->name('kick.otp.send');
+    Route::post('/giai-ket/xac-nhan', [UserAccountController::class, 'executeKick'])->middleware('throttle:3,1')->name('kick.execute');
+    Route::get('/lich-su-kick',       [UserAccountController::class, 'kickHistory'])->name('kick.history');
+
     // Đổi K Point sang KNB trong game — trang riêng (không dùng popup, xem lịch sử sửa lỗi @push('styles') không lên head khi include từ layout).
     Route::get('/doi-knb', [KnbExchangeController::class, 'show'])->name('knb.page');
     Route::post('/doi-knb/kiem-tra', [KnbExchangeController::class, 'check'])->middleware('throttle:20,1')->name('knb.check');

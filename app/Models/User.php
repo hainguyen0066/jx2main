@@ -107,4 +107,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Deposit::class);
     }
+
+    /**
+     * Lịch sử giải kẹt tài khoản game (Kick Game).
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\GameKickLog>
+     */
+    public function gameKickLogs()
+    {
+        return $this->hasMany(GameKickLog::class)->latest('id');
+    }
 }
