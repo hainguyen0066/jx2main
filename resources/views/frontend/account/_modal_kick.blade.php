@@ -38,7 +38,7 @@
             <div class="acc-kick-info-card">
                 <div class="acc-kick-info-row">
                     <span class="acc-kick-info-label">Tài khoản game:</span>
-                    <strong class="acc-kick-info-val">{{ $user->username }}</strong>
+                    <strong class="acc-kick-info-val">{{ ($user ?? auth()->user())?->username }}</strong>
                 </div>
                 <div class="acc-kick-info-row">
                     <span class="acc-kick-info-label">Chi phí thực hiện:</span>
@@ -406,6 +406,12 @@
     window.accOpenKickModal = function() {
         var modal = document.getElementById('modalKickAccount');
         if (!modal) return;
+
+        var sidebar = document.getElementById('accSidebar');
+        var overlay = document.getElementById('accOverlay');
+        if (sidebar) sidebar.classList.remove('open');
+        if (overlay) overlay.classList.remove('show');
+
         modal.style.display = 'flex';
         accResetKickState();
 
