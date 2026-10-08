@@ -21,6 +21,8 @@
          'icon'  => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['route' => 'account.knb.history', 'label' => 'Lịch sử đổi KPoint', 'title' => 'Lịch sử đổi KPoint',
          'icon'  => 'M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5'],
+        // ['route' => 'account.kick.history', 'label' => 'Lịch sử giải kẹt', 'title' => 'Lịch sử giải kẹt nhân vật',
+        //  'icon'  => 'M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75'],
         ['route' => 'account.giftcode', 'label' => 'Nhận & đổi giftcode', 'title' => 'Giftcode',
          'icon'  => 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'],
         ['route' => '#',                'label' => 'Hỗ trợ',              'title' => 'Hỗ trợ',
@@ -157,6 +159,8 @@
 window.ACC_UPDATE_URL          = '{{ route("account.profile.field.update") }}';
 window.ACC_PHONE_OTP_SEND_URL  = '{{ route("account.phone.otp.send") }}';
 window.ACC_PHONE_OTP_VERIFY_URL = '{{ route("account.phone.otp.verify") }}';
+window.ACC_KICK_OTP_SEND_URL   = '{{ route("account.kick.otp.send") }}';
+window.ACC_KICK_EXECUTE_URL    = '{{ route("account.kick.execute") }}';
 </script>
 <script src="{{ asset_v('frontend/assets/js/account-profile.js') }}"></script>
 @stack('scripts')
