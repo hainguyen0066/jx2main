@@ -99,6 +99,7 @@ html, body.acc-body { margin: 0; padding: 0; background: #f0f0f0; font-family: -
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .acc-app__topbar-right {
@@ -136,6 +137,42 @@ html, body.acc-body { margin: 0; padding: 0; background: #f0f0f0; font-family: -
     transition: color 0.15s;
 }
 .acc-app__topbar-back:hover { color: #fff; }
+
+.acc-app__topbar-logout-form {
+    margin: 0;
+    display: none;
+    align-items: center;
+}
+
+.acc-app__topbar-logout {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1;
+    flex-shrink: 0;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.acc-app__topbar-logout:hover {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.acc-app__topbar-logout:active {
+    transform: translateY(0);
+}
+.acc-app__topbar-logout svg {
+    flex-shrink: 0;
+}
 
 /* ---- Content area ---- */
 .acc-app__content {
@@ -451,6 +488,33 @@ html, body.acc-body { margin: 0; padding: 0; background: #f0f0f0; font-family: -
    Responsive — Mobile (≤ 640px)
    ============================================================ */
 @media (max-width: 640px) {
+    .acc-app__topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+    .acc-app__topbar-title {
+        font-size: 15px;
+    }
+    .acc-app__topbar-right {
+        gap: 6px;
+    }
+    .acc-app__topbar-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+    .acc-app__topbar-back {
+        font-size: 11px;
+        gap: 3px;
+    }
+    .acc-app__topbar-logout-form {
+        display: flex;
+    }
+    .acc-app__topbar-logout {
+        padding: 5px 8px;
+        font-size: 11px;
+        gap: 4px;
+    }
     .acc-app__toggle { display: block; }
 
     .acc-app__sidebar {
@@ -1014,4 +1078,13 @@ html, body.acc-body { margin: 0; padding: 0; background: #f0f0f0; font-family: -
     .acc-wallet__actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
     .acc-wallet__actions--single { grid-template-columns: 1fr; }
     .acc-wbtn { padding: 0 10px; }
+}
+
+@media (max-width: 360px) {
+    .acc-app__topbar-logout-text {
+        display: none;
+    }
+    .acc-app__topbar-logout {
+        padding: 6px;
+    }
 }

@@ -131,6 +131,16 @@
                 <a href="{{ route('account.index') }}" class="acc-app__topbar-avatar" style="background:{{ $accColor }}" title="{{ $accUser->username ?? $accUser->name }}">
                     {{ $accChar }}
                 </a>
+                <form action="{{ route('logout') }}" method="POST" class="acc-app__topbar-logout-form">
+                    @csrf
+                    <button type="submit" class="acc-app__topbar-logout" title="Đăng xuất">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+                        <span class="acc-app__topbar-logout-text">Đăng xuất</span>
+                    </button>
+                </form>
             </div>
         </header>
 
