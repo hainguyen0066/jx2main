@@ -276,6 +276,9 @@
             ['route'=>'account.profile', 'label'=>'Thông tin chi tiết',
              'desc'=>'Cập nhật địa chỉ và thông tin bổ sung', 'color'=>'#e0f2fe', 'icolor'=>'#0284c7',
              'svg'=>'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
+            ['action'=>'kick', 'label'=>'Giải kẹt acc',
+             'desc'=>'Xử lý lỗi "Tài khoản đang sử dụng", "Đang đăng nhập ở nơi khác" (Miễn phí)', 'color'=>'#fee2e2', 'icolor'=>'#dc2626',
+             'svg'=>'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'],
             ['route'=>'account.deposits', 'label'=>'Lịch sử nạp',
              'desc'=>'Kiểm tra lịch sử giao dịch nạp xu', 'color'=>'#fce7f3', 'icolor'=>'#db2777',
              'svg'=>'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
@@ -291,7 +294,11 @@
         ];
     @endphp
     @foreach ($accountLinks as $lnk)
-        <a href="{{ route($lnk['route']) }}" class="acc-menu-link">
+        @if (!empty($lnk['action']) && $lnk['action'] === 'kick')
+            <a href="javascript:void(0)" onclick="accOpenKickModal()" class="acc-menu-link">
+        @else
+            <a href="{{ route($lnk['route']) }}" class="acc-menu-link">
+        @endif
             <div class="acc-menu-link__icon" style="background:{{ $lnk['color'] }}">
                 <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="{{ $lnk['icolor'] }}">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $lnk['svg'] }}"/>
