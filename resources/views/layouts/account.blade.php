@@ -17,6 +17,8 @@
          'icon'  => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z']] : []),
         ['route' => 'account.index',    'label' => 'Tài khoản',           'title' => 'Tài khoản',
          'icon'  => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
+        ['route' => '#',                'action' => 'kick',               'label' => 'Giải kẹt acc',        'title' => 'Giải kẹt nhân vật',
+         'icon'  => 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'],
         ['route' => 'account.deposits', 'label' => 'Lịch sử nạp',         'title' => 'Lịch sử nạp',
          'icon'  => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['route' => 'account.knb.history', 'label' => 'Lịch sử đổi KPoint', 'title' => 'Lịch sử đổi KPoint',
@@ -69,10 +71,12 @@
         <nav>
             @foreach ($accMenu as $item)
                 @php
-                    $href     = $item['route'] === '#' ? '#' : (Route::has($item['route']) ? route($item['route']) : '#');
-                    $isActive = $item['route'] !== '#' && Route::has($item['route']) && request()->routeIs($item['route']);
+                    $isKickAction = (!empty($item['action']) && $item['action'] === 'kick');
+                    $href     = $isKickAction ? 'javascript:void(0)' : ($item['route'] === '#' ? '#' : (Route::has($item['route']) ? route($item['route']) : '#'));
+                    $isActive = !$isKickAction && $item['route'] !== '#' && Route::has($item['route']) && request()->routeIs($item['route']);
+                    $onclick  = $isKickAction ? 'accOpenKickModal();return false;' : ($item['onclick'] ?? null);
                 @endphp
-                <a href="{{ $href }}" class="acc-nav__item {{ $isActive ? 'active' : '' }}">
+                <a href="{{ $href }}" @if($onclick) onclick="{{ $onclick }}" @endif class="acc-nav__item {{ $isActive ? 'active' : '' }}">
                     <svg class="acc-nav__icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         @foreach (explode(' M', $item['icon']) as $i => $part)
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $i === 0 ? $part : 'M'.$part }}" />
@@ -163,6 +167,8 @@ window.ACC_KICK_OTP_SEND_URL   = '{{ route("account.kick.otp.send") }}';
 window.ACC_KICK_EXECUTE_URL    = '{{ route("account.kick.execute") }}';
 </script>
 <script src="{{ asset_v('frontend/assets/js/account-profile.js') }}"></script>
+{{-- Modal Giải kẹt tài khoản (Kick acc) dùng chung toàn bộ layout account --}}
+@include('frontend.account._modal_kick')
 @stack('scripts')
 </body>
 </html>

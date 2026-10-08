@@ -276,12 +276,6 @@
             ['route'=>'account.profile', 'label'=>'Thông tin chi tiết',
              'desc'=>'Cập nhật địa chỉ và thông tin bổ sung', 'color'=>'#e0f2fe', 'icolor'=>'#0284c7',
              'svg'=>'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
-            ['action'=>'kick', 'label'=>'Giải kẹt nhân vật',
-             'desc'=>'Xử lý lỗi "Tài khoản đang sử dụng", "Đang đăng nhập ở nơi khác" (Miễn phí)', 'color'=>'#fee2e2', 'icolor'=>'#dc2626',
-             'svg'=>'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'],
-            // ['route'=>'account.kick.history', 'label'=>'Lịch sử giải kẹt',
-            //  'desc'=>'Xem nhật ký các lần ngắt kết nối nhân vật', 'color'=>'#fed7aa', 'icolor'=>'#ea580c',
-            //  'svg'=>'M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75'],
             ['route'=>'account.deposits', 'label'=>'Lịch sử nạp',
              'desc'=>'Kiểm tra lịch sử giao dịch nạp xu', 'color'=>'#fce7f3', 'icolor'=>'#db2777',
              'svg'=>'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
@@ -297,11 +291,7 @@
         ];
     @endphp
     @foreach ($accountLinks as $lnk)
-        @if (!empty($lnk['action']) && $lnk['action'] === 'kick')
-            <a href="javascript:void(0)" onclick="accOpenKickModal()" class="acc-menu-link">
-        @else
-            <a href="{{ route($lnk['route']) }}" class="acc-menu-link">
-        @endif
+        <a href="{{ route($lnk['route']) }}" class="acc-menu-link">
             <div class="acc-menu-link__icon" style="background:{{ $lnk['color'] }}">
                 <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="{{ $lnk['icolor'] }}">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $lnk['svg'] }}"/>
@@ -317,7 +307,4 @@
         </a>
     @endforeach
 </div>
-
-{{-- Modal Giải kẹt tài khoản (Kick acc) --}}
-@include('frontend.account._modal_kick')
 @endsection
