@@ -130,12 +130,15 @@ Route::get('/app-store-download', [AppStoreDownloadController::class, 'show'])->
 // vẫn chạy — cho phép bypass URL bảo trì hoạt động.
 /*
 |--------------------------------------------------------------------------
-| Cache Clear Tool — bảo vệ bằng mật khẩu (CACHE_CLEAR_SECRET trong .env)
+| Cache Clear Tool — nhập mật khẩu (CACHE_CLEAR_SECRET) mới vào được trang,
+| 404 khi chưa đặt mật khẩu, noindex/nofollow. Nhập mật khẩu giới hạn 5 lần/phút.
 |--------------------------------------------------------------------------
 */
-Route::middleware('throttle:10,1')->group(function () {
+Route::post('/_cache/unlock', [CacheClearController::class, 'unlock'])->middleware('throttle:cache-clear-unlock')->name('cache-clear.unlock');
+Route::middleware('throttle:20,1')->group(function () {
     Route::get('/_cache', [CacheClearController::class, 'show'])->name('cache-clear.show');
     Route::post('/_cache', [CacheClearController::class, 'handle'])->name('cache-clear.handle');
+    Route::post('/_cache/lock', [CacheClearController::class, 'lock'])->name('cache-clear.lock');
 });
 
 Route::fallback(fn () => abort(404));

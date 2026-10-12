@@ -17,7 +17,7 @@ class CheckMaintenance
         }
 
         // Cache clear tool — always accessible (protected by its own password)
-        if ($request->is('_cache')) {
+        if ($request->is('_cache', '_cache/*')) {
             return $next($request);
         }
 

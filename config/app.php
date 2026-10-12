@@ -123,4 +123,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Mật khẩu trang xoá cache /_cache. Để trống (hoặc giữ giá trị mẫu) = trang
+    | trả 404. Đọc qua config() chứ không env() để vẫn chạy khi đã config:cache.
+    */
+    'cache_clear_secret' => (string) env('CACHE_CLEAR_SECRET', ''),
+
 ];

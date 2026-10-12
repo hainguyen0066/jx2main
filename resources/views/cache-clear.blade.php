@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="googlebot" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
     <title>Clear Cache</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -15,6 +18,7 @@
             font-family: system-ui, -apple-system, sans-serif;
             font-size: 14px;
             color: #1e293b;
+            padding: 16px;
         }
         .card {
             background: #fff;
@@ -46,73 +50,87 @@
             transition: border-color .15s;
         }
         input[type="password"]:focus { border-color: #6366f1; }
-        .field-error { color: #b91c1c; font-size: 12px; margin-top: 4px; }
 
-        .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 20px 0; }
+        .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 20px; }
         .check-item {
-            display: flex; align-items: center; gap-8px;
-            padding: 8px 10px;
+            display: flex; align-items: center;
+            padding: 8px 10px; margin: 0;
             border: 1px solid #e2e8f0; border-radius: 8px;
-            cursor: pointer; user-select: none;
+            cursor: pointer; user-select: none; font-weight: 400;
         }
         .check-item input { accent-color: #6366f1; width: 15px; height: 15px; margin-right: 8px; }
         .check-item span { font-size: 13px; }
 
-        button[type="submit"] {
+        .btn {
             width: 100%; padding: 10px;
-            background: #dc2626; color: #fff;
             border: none; border-radius: 8px;
             font-size: 14px; font-weight: 600;
             cursor: pointer; transition: background .15s;
         }
-        button[type="submit"]:hover { background: #b91c1c; }
+        .btn-primary { background: #4f46e5; color: #fff; margin-top: 16px; }
+        .btn-primary:hover { background: #4338ca; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .footer {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 16px; font-size: 12px; color: #94a3b8;
+        }
+        .link-btn { background: none; border: none; color: #64748b; font-size: 12px; cursor: pointer; text-decoration: underline; }
     </style>
 </head>
 <body>
     <div class="card">
         <h1>Clear Cache</h1>
-        <p class="subtitle">Nhập mật khẩu để xóa cache hệ thống.</p>
 
         @if (session('success'))
-            <div class="alert-success">{{ session('success') }}</div>
+            <div class="alert-success" style="margin-top: 16px">{{ session('success') }}</div>
         @endif
 
-        @if ($errors->any())
-            <div class="alert-error">{{ $errors->first() }}</div>
-        @endif
+        @unless ($unlocked)
+            {{-- Bước 1: nhập mật khẩu để vào trang --}}
+            <p class="subtitle">Nhập mật khẩu để vào trang xóa cache.</p>
 
-        <form method="POST" action="{{ route('cache-clear.handle') }}"
-              onsubmit="return confirm('Xác nhận xóa cache đã chọn?');">
-            @csrf
+            @if ($errors->any())
+                <div class="alert-error">{{ $errors->first() }}</div>
+            @endif
 
-            <label for="password">Mật khẩu</label>
-            <input type="password" id="password" name="password"
-                   autofocus autocomplete="off" placeholder="Nhập mật khẩu...">
-            @error('password')
-                <p class="field-error">{{ $message }}</p>
-            @enderror
+            <form method="POST" action="{{ route('cache-clear.unlock') }}">
+                @csrf
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" required
+                       autofocus autocomplete="current-password" placeholder="Nhập mật khẩu...">
+                <button type="submit" class="btn btn-primary">Vào trang</button>
+            </form>
+        @else
+            {{-- Bước 2: đã mở khoá --}}
+            <p class="subtitle">Chọn loại cache cần xóa.</p>
 
-            <div class="checks">
-                <label class="check-item">
-                    <input type="checkbox" name="cache" value="1" checked>
-                    <span>App Cache</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="view" value="1" checked>
-                    <span>View Cache</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="config" value="1" checked>
-                    <span>Config Cache</span>
-                </label>
-                <label class="check-item">
-                    <input type="checkbox" name="route" value="1" checked>
-                    <span>Route Cache</span>
-                </label>
+            @if ($errors->any())
+                <div class="alert-error">{{ $errors->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('cache-clear.handle') }}"
+                  onsubmit="return confirm('Xác nhận xóa cache đã chọn?');">
+                @csrf
+                <div class="checks">
+                    @foreach ($targets as $key => $label)
+                        <label class="check-item">
+                            <input type="checkbox" name="{{ $key }}" value="1" checked>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <button type="submit" class="btn btn-danger">Xóa cache</button>
+            </form>
+
+            <div class="footer">
+                <span>Mở khoá đến {{ \Illuminate\Support\Carbon::createFromTimestamp($unlockedUntil)->timezone(config('app.timezone'))->format('H:i') }}</span>
+                <form method="POST" action="{{ route('cache-clear.lock') }}">
+                    @csrf
+                    <button type="submit" class="link-btn">Khoá lại</button>
+                </form>
             </div>
-
-            <button type="submit">Xóa cache</button>
-        </form>
+        @endunless
     </div>
 </body>
 </html>
