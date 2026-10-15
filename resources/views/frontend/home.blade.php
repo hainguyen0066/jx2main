@@ -56,7 +56,7 @@
 							</a>
 						</li>
                         <li>
-							<a href="{{ $dlApk ?: 'javascript:void(0);' }}" @if ($dlApk) target="_blank" rel="noopener" @else class="btn-updating" @endif>
+							<a href="/tai-apk"  target="_blank" rel="noopener">
 								<img src="{{ $fe('images/menutop-apk.png') }}" alt="">
 							</a>
 						</li>
