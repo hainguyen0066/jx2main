@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApkDownloadController;
 use App\Http\Controllers\AppStoreDownloadController;
 use App\Http\Controllers\CacheClearController;
 use App\Http\Controllers\Frontend\AuthPopupController;
@@ -125,6 +126,9 @@ Route::get('/user-privacy-choices', fn () => view('frontend.legal.user-privacy-c
 // Trang trung gian redirect TestFlight/App Store — icon "App Store (iOS)" trỏ vào đây,
 // 2 link redirect cấu hình bên admin > Cấu hình hệ thống.
 Route::get('/app-store-download', [AppStoreDownloadController::class, 'show'])->name('app-store-download');
+
+// Link tải APK cố định: redirect tới setting download_apk (admin > Cấu hình hệ thống > Link tải game).
+Route::get('/tai-apk', ApkDownloadController::class)->name('apk.download');
 
 // Fallback route: khi không có route nào khớp, web middleware group (gồm CheckMaintenance)
 // vẫn chạy — cho phép bypass URL bảo trì hoạt động.
