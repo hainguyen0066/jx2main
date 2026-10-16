@@ -65,7 +65,7 @@
                 </p>
                 <div style="margin-top:8px;font-size:12px;color:#78350f;background:#fffbeb;padding:6px 10px;border-radius:6px;border:1px solid #fef3c7;display:flex;align-items:center;gap:6px;">
                     <span>⏱</span>
-                    <span>Bạn có thể giải kẹt tối đa <strong>10 lượt / ngày</strong> (mỗi lần cách nhau tối thiểu <strong>5 phút</strong>).</span>
+                    <span>Bạn có thể giải kẹt tối đa <strong>10 lượt / ngày</strong> (thời gian chờ giữa 2 lần giải kẹt là <strong>5 phút</strong>).</span>
                 </div>
             </div>
 
@@ -79,11 +79,19 @@
                 <span>⚠️ Bạn đã sử dụng hết <strong>{{ $kickDailyLimit ?? 10 }}/{{ $kickDailyLimit ?? 10 }} lượt</strong> giải kẹt trong ngày. Vui lòng thử lại vào ngày mai hoặc liên hệ BQT nếu vẫn gặp sự cố.</span>
             </div>
 
-            {{-- Banner cảnh báo Cooldown 5 phút --}}
-            <div id="accKickCooldownBanner" class="acc-kick-alert acc-kick-alert--warn" style="display:none;margin-top:12px;text-align:center;">
-                <span>⏳ Vui lòng đợi </span>
-                <strong id="accKickCooldownSeconds" style="font-size:16px;color:#c2410c;margin:0 4px;font-family:monospace;letter-spacing:1px;">05:00</strong>
-                <span> trước khi thao tác lại.</span>
+            {{-- Popup Cooldown: chỉ hiển thị khi người chơi bấm nút Giải kẹt tiếp trong thời gian chờ 5 phút --}}
+            <div id="accKickCooldownDialog" style="display:none;position:absolute;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:90;border-radius:16px;align-items:center;justify-content:center;padding:20px;">
+                <div style="background:#ffffff;border-radius:14px;padding:22px 20px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,0.25);max-width:340px;width:100%;border:1px solid #fed7aa;">
+                    <div style="width:48px;height:48px;background:#fff7ed;color:#ea580c;border:2px solid #fed7aa;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;">⏳</div>
+                    <h4 style="margin:0 0 8px;font-size:16px;font-weight:700;color:#9a3412;">Chưa thể giải kẹt tiếp</h4>
+                    <p style="margin:0 0 10px;font-size:13.5px;color:#475569;line-height:1.5;">
+                        Vui lòng đợi thêm <strong id="accKickCooldownDialogTime" style="color:#c2410c;font-size:15px;font-family:monospace;letter-spacing:1px;">05:00</strong> trước khi bấm giải kẹt lần tiếp theo.
+                    </p>
+                    <div style="margin:0 0 16px;font-size:12px;color:#15803d;background:#f0fdf4;padding:8px 10px;border-radius:6px;border:1px solid #bbf7d0;line-height:1.45;">
+                        ✔ Bạn đã có thể đăng nhập lại vào game sau 1 phút kể từ lần giải kẹt trước.
+                    </div>
+                    <button type="button" class="acc-btn acc-btn--kick-confirm" style="width:100%;padding:9px 16px;font-size:13.5px;" onclick="accCloseCooldownDialog()">Đã hiểu</button>
+                </div>
             </div>
 
             {{-- Nút bấm hành động --}}
@@ -146,6 +154,7 @@
     box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(229, 231, 235, 0.8);
     overflow: hidden;
+    position: relative;
     animation: accSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes accSlideUp {
@@ -379,29 +388,31 @@
         if (!seconds || seconds <= 0) return;
         kickCooldownRemainingSeconds = seconds;
 
-        var banner = document.getElementById('accKickCooldownBanner');
-        var secEl = document.getElementById('accKickCooldownSeconds');
-        var btnSubmit = document.getElementById('btnKickSubmit');
-
-        if (banner) banner.style.display = 'block';
-        if (secEl) secEl.textContent = formatTime(kickCooldownRemainingSeconds);
-        if (btnSubmit) btnSubmit.disabled = true;
-
         if (kickCooldownInterval) clearInterval(kickCooldownInterval);
         kickCooldownInterval = setInterval(function() {
             kickCooldownRemainingSeconds--;
+            var dialogTime = document.getElementById('accKickCooldownDialogTime');
+            if (dialogTime) dialogTime.textContent = formatTime(Math.max(0, kickCooldownRemainingSeconds));
+
             if (kickCooldownRemainingSeconds <= 0) {
                 clearInterval(kickCooldownInterval);
                 kickCooldownInterval = null;
-                if (banner) banner.style.display = 'none';
-                if (btnSubmit && kickTodayCount < kickDailyLimit && kickIpBannedRemaining <= 0) {
-                    btnSubmit.disabled = false;
-                }
-            } else {
-                if (secEl) secEl.textContent = formatTime(kickCooldownRemainingSeconds);
+                accCloseCooldownDialog();
             }
         }, 1000);
     }
+
+    window.accShowCooldownDialog = function(seconds) {
+        var dialog = document.getElementById('accKickCooldownDialog');
+        var dialogTime = document.getElementById('accKickCooldownDialogTime');
+        if (dialogTime) dialogTime.textContent = formatTime(seconds);
+        if (dialog) dialog.style.display = 'flex';
+    };
+
+    window.accCloseCooldownDialog = function() {
+        var dialog = document.getElementById('accKickCooldownDialog');
+        if (dialog) dialog.style.display = 'none';
+    };
 
     window.accOpenKickModal = function() {
         var modal = document.getElementById('modalKickAccount');
@@ -431,6 +442,7 @@
     window.accCloseKickModal = function() {
         var modal = document.getElementById('modalKickAccount');
         if (!modal) return;
+        accCloseCooldownDialog();
         modal.style.display = 'none';
     };
 
@@ -459,6 +471,8 @@
         var dailyLimitBanner = document.getElementById('accKickDailyLimitBanner');
         var ipBanBanner = document.getElementById('accKickIpBannedBanner');
 
+        accCloseCooldownDialog();
+
         if (actionArea) actionArea.style.display = 'flex';
         if (notice) notice.style.display = 'block';
         if (loading) loading.style.display = 'none';
@@ -478,7 +492,7 @@
             if (btnSubmit) btnSubmit.disabled = true;
         } else {
             if (dailyLimitBanner) dailyLimitBanner.style.display = 'none';
-            if (btnSubmit && kickCooldownRemainingSeconds <= 0) {
+            if (btnSubmit) {
                 btnSubmit.disabled = false;
             }
         }
@@ -514,11 +528,9 @@
             return;
         }
 
+        // Nếu đang trong thời gian chờ 5 phút giữa 2 lần kick -> hiển thị popup thông báo
         if (kickCooldownRemainingSeconds > 0) {
-            if (errArea) {
-                errArea.textContent = 'Vui lòng chờ hết thời gian đếm ngược (' + formatTime(kickCooldownRemainingSeconds) + ') trước khi thao tác lại.';
-                errArea.style.display = 'block';
-            }
+            accShowCooldownDialog(kickCooldownRemainingSeconds);
             return;
         }
 
@@ -569,7 +581,7 @@
                     resultTitle.style.color = '#15803d';
                 }
                 if (resultDesc) {
-                    resultDesc.textContent = res.data.message || 'Tài khoản đã được ngắt kết nối khỏi game. Bạn có thể đăng nhập lại ngay.';
+                    resultDesc.textContent = res.data.message || 'Đã kick acc thành công, vui lòng đợi 1 phút rồi login lại.';
                 }
             } else {
                 // IP bị Auto-Ban
@@ -599,14 +611,11 @@
                     return;
                 }
 
-                // Dính cooldown
+                // Dính cooldown từ server
                 if (res.status === 429 && res.data.remaining) {
                     startKickCooldown(res.data.remaining);
                     if (actionArea) actionArea.style.display = 'flex';
-                    if (errArea) {
-                        errArea.textContent = res.data.message;
-                        errArea.style.display = 'block';
-                    }
+                    accShowCooldownDialog(res.data.remaining);
                     return;
                 }
 

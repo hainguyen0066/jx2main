@@ -643,7 +643,7 @@ class UserAccountController extends Controller
                     'cooldown'    => self::KICK_COOLDOWN_SECONDS,
                     'today_count' => $todayCount + 1,
                     'max_limit'   => self::KICK_DAILY_LIMIT,
-                    'message'     => $result['msg'] ?: 'Giải kẹt tài khoản thành công! Bạn có thể đăng nhập lại vào game ngay.',
+                    'message'     => $result['msg'] ?: 'Đã kick acc thành công, vui lòng đợi 1 phút rồi login lại.',
                 ]);
             }
 
