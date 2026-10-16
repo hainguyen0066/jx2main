@@ -72,14 +72,9 @@ class RegisterController extends Controller
             return response()->json(['success' => false, 'message' => 'Tài khoản đã tồn tại.']);
         }
 
-        // Chặn nếu số điện thoại đã có tài khoản bị khoá
-        if (User::hasLockedAccountWithPhone($validated['phone'])) {
-            return response()->json(['success' => false, 'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.']);
-        }
-
-        // Giới hạn số tài khoản trên mỗi SĐT / email — chặn sớm trước khi gửi OTP.
-        $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
-        if (User::query()->where('phone', $validated['phone'])->count() >= $maxPhone) {
+        // Giới hạn số tài khoản trên mỗi SĐT (rule cơ sở: tối đa 4 tài khoản / SĐT, tài khoản bị khoá không tính).
+        $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
+        if (User::query()->where('phone', $validated['phone'])->where('status', '!=', 'locked')->count() >= $maxPhone) {
             return response()->json(['success' => false, 'message' => "Số điện thoại này đã đạt giới hạn {$maxPhone} tài khoản đăng ký."]);
         }
         unset($validated['password_confirmation']);
@@ -106,14 +101,8 @@ class RegisterController extends Controller
             return redirect()->route('register.page');
         }
 
-        $devOtp = null;
-        if (config('services.zalo_oa.fake_otp')) {
-            $devOtp = PhoneVerification::findLatestByPhone($pending['phone'])?->otp;
-        }
-
         return view('frontend.auth.verify-phone', [
             'maskedPhone' => UserAccountController::maskPhone($pending['phone']),
-            'devOtp'      => $devOtp,
         ]);
     }
 
@@ -161,10 +150,6 @@ class RegisterController extends Controller
             return response()->json(['success' => false, 'message' => 'Phiên đăng ký đã hết hạn, vui lòng đăng ký lại.', 'restart' => route('register.page')]);
         }
 
-        if (User::hasLockedAccountWithPhone($pending['phone'])) {
-            return response()->json(['success' => false, 'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.', 'restart' => route('register.page')]);
-        }
-
         $send = $this->sendOtp($pending['phone'], $zalo);
 
         return response()->json([
@@ -186,9 +171,6 @@ class RegisterController extends Controller
             return response()->json(['success' => false, 'message' => 'Phiên đăng ký đã hết hạn, vui lòng đăng ký lại.', 'restart' => route('register.page')]);
         }
 
-        if (User::hasLockedAccountWithPhone($pending['phone'])) {
-            return response()->json(['success' => false, 'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.', 'restart' => route('register.page')]);
-        }
 
         // 1. Tạo tài khoản game TRƯỚC — thất bại thì không tạo web account.
         $gameApi = app(\App\Services\GameApiService::class);

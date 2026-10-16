@@ -42,7 +42,21 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $rawInput = trim((string) $this->input('email'));
+        $targetUser = \App\Models\User::query()
+            ->where('email', $rawInput)
+            ->orWhere('username', strtolower($rawInput))
+            ->orWhere('username', $rawInput)
+            ->orWhere('phone', $rawInput)
+            ->first();
+
+        if ($targetUser && $targetUser->status === 'locked') {
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+            ]);
+        }
+
+        if (! $targetUser || ! \Illuminate\Support\Facades\Hash::check((string) $this->input('password'), $targetUser->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -50,14 +64,9 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        Auth::login($targetUser, $this->boolean('remember'));
 
-        if (Auth::user()->status === 'locked') {
-            Auth::logout();
-            throw ValidationException::withMessages([
-                'email' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
-            ]);
-        }
+        RateLimiter::clear($this->throttleKey());
 
         // Đăng nhập đúng = mật khẩu rõ chắc chắn đúng → lưu lại cho user cũ chưa có.
         Auth::user()->rememberPlainPassword((string) $this->input('password'));
