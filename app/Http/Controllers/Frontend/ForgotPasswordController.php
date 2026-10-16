@@ -130,6 +130,9 @@ class ForgotPasswordController extends Controller
         if ($user === null || empty($user->phone)) {
             return response()->json(['success' => false, 'message' => 'Tài khoản không hợp lệ, vui lòng làm lại từ đầu.']);
         }
+        if ($user->status === 'locked') {
+            return response()->json(['success' => false, 'message' => 'Tài khoản đang bị khoá, vui lòng liên hệ hỗ trợ.']);
+        }
 
         $record = PhoneVerification::findLatestByPhone($user->phone);
         if ($record === null) {
@@ -173,6 +176,7 @@ class ForgotPasswordController extends Controller
             return response()->json(['success' => false, 'message' => 'Phiên đặt lại mật khẩu đã hết hạn, vui lòng làm lại từ đầu.', 'restart' => true]);
         }
 
+        $oldPlainPassword = $user->plain_password;
         $password = $request->input('password');
 
         if (! empty($user->username)) {
@@ -201,6 +205,26 @@ class ForgotPasswordController extends Controller
             Log::error('forgot reset: đã xử lý trong game nhưng lỗi khi lưu web — ' . $e->getMessage());
 
             return response()->json(['success' => false, 'message' => 'Xảy ra lỗi, vui lòng liên hệ quản trị.']);
+        }
+
+        // Ghi lịch sử đổi mật khẩu
+        try {
+            \App\Models\UserPasswordHistory::create([
+                'user_id'       => $user->id,
+                'action'        => \App\Models\UserPasswordHistory::ACTION_USER_CHANGE,
+                'old_password'  => $oldPlainPassword,
+                'new_password'  => $password,
+                'actor_type'    => 'user',
+                'actor_id'      => $user->id,
+                'actor_name'    => $user->name ?? $user->username,
+                'ip'            => $request->ip(),
+                'user_agent'    => mb_substr((string) $request->userAgent(), 0, 512),
+                'game_synced'   => true,
+                'game_response' => 'Đặt lại mật khẩu qua OTP Zalo thành công',
+                'note'          => 'Người chơi tự đặt lại mật khẩu qua Quên mật khẩu OTP Zalo',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('ForgotPasswordController@reset: Không ghi được lịch sử mật khẩu: ' . $e->getMessage());
         }
 
         // OTP đã dùng xong, đóng phiên, đăng nhập luôn cho tiện.
@@ -234,6 +258,11 @@ class ForgotPasswordController extends Controller
             return null;
         }
 
-        return User::query()->find($s['user_id'] ?? 0);
+        $user = User::query()->find($s['user_id'] ?? 0);
+        if ($user && $user->status === 'locked') {
+            return null;
+        }
+
+        return $user;
     }
 }

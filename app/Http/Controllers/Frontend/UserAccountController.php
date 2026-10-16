@@ -723,6 +723,7 @@ class UserAccountController extends Controller
         }
 
         // 2. Game xong thì mới ghi mật khẩu mới xuống web + lưu mật khẩu rõ + đánh dấu đã có TK game.
+        $oldPlainPassword = $user->plain_password;
         try {
             $user->forceFill([
                 'password' => Hash::make($request->password),
@@ -735,6 +736,26 @@ class UserAccountController extends Controller
             return back()->withErrors([
                 'password' => 'Xảy ra lỗi, vui lòng liên hệ quản trị.',
             ]);
+        }
+
+        // Ghi lịch sử đổi mật khẩu
+        try {
+            \App\Models\UserPasswordHistory::create([
+                'user_id'       => $user->id,
+                'action'        => \App\Models\UserPasswordHistory::ACTION_USER_CHANGE,
+                'old_password'  => $oldPlainPassword,
+                'new_password'  => $request->password,
+                'actor_type'    => 'user',
+                'actor_id'      => $user->id,
+                'actor_name'    => $user->name ?? $user->username,
+                'ip'            => $request->ip(),
+                'user_agent'    => mb_substr((string) $request->userAgent(), 0, 512),
+                'game_synced'   => true,
+                'game_response' => $result['message'] ?? 'Thành công',
+                'note'          => 'Người chơi đổi mật khẩu trong trang quản lý tài khoản',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('UserAccountController@changePassword: Không ghi được lịch sử mật khẩu: ' . $e->getMessage());
         }
 
         return back()->with('status', $createdInGame
@@ -823,10 +844,6 @@ class UserAccountController extends Controller
      */
     private function checkPhoneAccountLimit(string $phone, int $currentUserId): ?string
     {
-        if (User::hasLockedAccountWithPhone($phone)) {
-            return 'SĐT này đang bị khóa, không thể dùng để liên kết tài khoản';
-        }
-
         $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
         $usedCount = User::query()
             ->where('phone', $phone)

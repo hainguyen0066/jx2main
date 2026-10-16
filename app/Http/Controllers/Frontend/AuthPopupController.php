@@ -83,16 +83,7 @@ class AuthPopupController extends Controller
         ]);
 
         $phone = $validated['phone'];
-
-        // Chặn nếu số điện thoại đã có tài khoản bị khoá
-        if (User::hasLockedAccountWithPhone($phone)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
-            ]);
-        }
-
-        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
+        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
 
         if (User::query()->where('phone', $phone)->count() >= $max) {
             return response()->json([
@@ -149,16 +140,8 @@ class AuthPopupController extends Controller
 
         $phone = $validated['phone'];
 
-        // Chặn nếu số điện thoại đã có tài khoản bị khoá
-        if (User::hasLockedAccountWithPhone($phone)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
-            ]);
-        }
-
-        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại
-        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
+        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản trên 1 SĐT)
+        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
         if (User::query()->where('phone', $phone)->count() >= $max) {
             return response()->json([
                 'success' => false,
@@ -295,14 +278,6 @@ class AuthPopupController extends Controller
             'gender.in' => 'Vui lòng chọn giới tính.',
         ]);
 
-        // Chặn nếu số điện thoại đã có tài khoản bị khoá
-        if (User::hasLockedAccountWithPhone($validated['phone'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Bạn có tài khoản bị khoá, không thể đăng ký mới.',
-            ]);
-        }
-
         // Điểm mấu chốt: số điện thoại BẮT BUỘC đã xác thực OTP.
         // Chỉ bỏ qua khi admin tắt otp_required (dùng cho test local).
         if ($this->otpRequired() && ! PhoneVerification::isPhoneVerified($validated['phone'])) {
@@ -312,8 +287,8 @@ class AuthPopupController extends Controller
             ]);
         }
 
-        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại
-        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 10) ?: 10));
+        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản trên 1 SĐT)
+        $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
         if (User::query()->where('phone', $validated['phone'])->count() >= $max) {
             return response()->json([
                 'success' => false,
@@ -389,26 +364,51 @@ class AuthPopupController extends Controller
             'password.required' => 'Vui lòng nhập mật khẩu.',
         ]);
 
-        $field = filter_var($validated['username'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        $login = $field === 'username' ? strtolower(trim($validated['username'])) : trim($validated['username']);
+        $rawLogin = trim((string) $validated['username']);
+        $isEmail = (bool) filter_var($rawLogin, FILTER_VALIDATE_EMAIL);
 
-        if (! Auth::attempt([$field => $login, 'password' => $validated['password']])) {
+        // 1. Kiểm tra tài khoản tồn tại theo username, email hoặc số điện thoại
+        $targetUser = User::query()
+            ->where(function ($q) use ($rawLogin, $isEmail) {
+                if ($isEmail) {
+                    $q->where('email', $rawLogin);
+                } else {
+                    $q->where('username', strtolower($rawLogin))
+                      ->orWhere('username', $rawLogin)
+                      ->orWhere('email', $rawLogin)
+                      ->orWhere('phone', $rawLogin);
+                }
+            })
+            ->first();
+
+        // 2. NẾU TÀI KHOẢN ĐANG BỊ KHOÁ -> BÁO NGAY TRƯỚC KHI KIỂM TRA MẬT KHẨU
+        if ($targetUser && $targetUser->status === 'locked') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+            ]);
+        }
+
+        // Nếu người chơi nhập số điện thoại mà số này có tài khoản bị khoá
+        if (! $isEmail && preg_match('/^[0-9]{9,12}$/', $rawLogin)) {
+            $lockedWithPhone = User::query()->where('phone', $rawLogin)->where('status', 'locked')->exists();
+            if ($lockedWithPhone) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+                ]);
+            }
+        }
+
+        // 3. Chỉ khi tài khoản KHÔNG bị khoá mới kiểm tra mật khẩu
+        if (! $targetUser || ! Hash::check($validated['password'], $targetUser->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tên đăng nhập hoặc mật khẩu không đúng.',
             ]);
         }
 
-        if (Auth::user()->status === 'locked') {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
-            ]);
-        }
+        Auth::login($targetUser, $request->boolean('remember'));
 
         $request->session()->regenerate();
 
