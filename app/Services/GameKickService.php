@@ -305,7 +305,7 @@ class GameKickService
     private function formatUserMessage(string $code, string $result, string $rawMsg): string
     {
         if ($code === '1') {
-            return 'Giải kẹt thành công! Nhân vật đã được ngắt kết nối khỏi game. Bạn có thể đăng nhập lại ngay.';
+            return 'Đã kick acc thành công, vui lòng đợi 1 phút rồi login lại.';
         }
 
         if ($code === '0') {
