@@ -85,7 +85,7 @@ class AuthPopupController extends Controller
         $phone = $validated['phone'];
         $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
 
-        if (User::query()->where('phone', $phone)->where('status', '!=', 'locked')->count() >= $max) {
+        if (User::query()->where('phone', $phone)->count() >= $max) {
             return response()->json([
                 'success' => false,
                 'message' => 'Số điện thoại này đã đạt giới hạn ' . $max . ' tài khoản đăng ký.',
@@ -111,7 +111,7 @@ class AuthPopupController extends Controller
         $email = $validated['email'];
         $max = max(1, (int) (Setting::get('max_accounts_per_email', 10) ?: 10));
 
-        if (User::query()->where('email', $email)->where('status', '!=', 'locked')->count() >= $max) {
+        if (User::query()->where('email', $email)->count() >= $max) {
             return response()->json([
                 'success' => false,
                 'message' => 'Email này đã đạt giới hạn ' . $max . ' tài khoản đăng ký.',
@@ -140,9 +140,9 @@ class AuthPopupController extends Controller
 
         $phone = $validated['phone'];
 
-        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản hoạt động, tài khoản bị khoá không tính)
+        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản trên 1 SĐT)
         $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
-        if (User::query()->where('phone', $phone)->where('status', '!=', 'locked')->count() >= $max) {
+        if (User::query()->where('phone', $phone)->count() >= $max) {
             return response()->json([
                 'success' => false,
                 'message' => 'Số điện thoại này đã đạt giới hạn ' . $max . ' tài khoản đăng ký.',
@@ -287,9 +287,9 @@ class AuthPopupController extends Controller
             ]);
         }
 
-        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản hoạt động, tài khoản bị khoá không tính)
+        // Kiểm tra giới hạn số tài khoản trên mỗi số điện thoại (tối đa 4 tài khoản trên 1 SĐT)
         $max = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
-        if (User::query()->where('phone', $validated['phone'])->where('status', '!=', 'locked')->count() >= $max) {
+        if (User::query()->where('phone', $validated['phone'])->count() >= $max) {
             return response()->json([
                 'success' => false,
                 'message' => 'Số điện thoại này đã đạt giới hạn ' . $max . ' tài khoản đăng ký.',

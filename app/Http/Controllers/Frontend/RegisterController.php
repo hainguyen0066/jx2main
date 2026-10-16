@@ -72,9 +72,9 @@ class RegisterController extends Controller
             return response()->json(['success' => false, 'message' => 'Tài khoản đã tồn tại.']);
         }
 
-        // Giới hạn số tài khoản trên mỗi SĐT (rule cơ sở: tối đa 4 tài khoản / SĐT, tài khoản bị khoá không tính).
+        // Giới hạn số tài khoản trên mỗi SĐT (rule cơ sở: tối đa 4 tài khoản / SĐT).
         $maxPhone = max(1, (int) (Setting::get('max_accounts_per_phone', 4) ?: 4));
-        if (User::query()->where('phone', $validated['phone'])->where('status', '!=', 'locked')->count() >= $maxPhone) {
+        if (User::query()->where('phone', $validated['phone'])->count() >= $maxPhone) {
             return response()->json(['success' => false, 'message' => "Số điện thoại này đã đạt giới hạn {$maxPhone} tài khoản đăng ký."]);
         }
         unset($validated['password_confirmation']);

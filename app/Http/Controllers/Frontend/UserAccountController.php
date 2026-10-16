@@ -848,7 +848,6 @@ class UserAccountController extends Controller
         $usedCount = User::query()
             ->where('phone', $phone)
             ->where('id', '!=', $currentUserId)
-            ->where('status', '!=', 'locked')
             ->count();
 
         if ($usedCount >= $maxPhone) {
