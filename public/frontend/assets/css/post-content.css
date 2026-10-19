@@ -89,6 +89,11 @@
 
 .tintuc .post-content hr { border: 0; border-top: 1px solid #d9b98a; margin: 1.4em 0; }
 
+/* Thụt lề âm (style="margin-left:-100%" dán từ nơi khác) đẩy chữ ra ngoài ô bảng/khung bài.
+   Editor đã tự xoá khi soạn; rule này che cho các bài đã lưu trước đó. */
+.tintuc .post-content [style*="margin-left:-"],
+.tintuc .post-content [style*="margin-left: -"] { margin-left: 0 !important; }
+
 .tintuc .post-content figure.table { margin: 1em auto; }
 .tintuc .post-content table { border-collapse: collapse; width: 100%; }
 .tintuc .post-content table td,
@@ -98,6 +103,65 @@
     vertical-align: top !important;
     min-width: 2em;
 }
+/* Căn dọc từng ô/hàng (nút Căn trên/giữa/dưới hoặc thuộc tính ô/hàng trong editor ghi style="vertical-align:..." hoặc valign="..." lên td/th/tr).
+   style.css của giao diện game ép td { vertical-align: middle !important } toàn site, nên mặc định ở trên
+   phải giữ !important; các rule dưới đây (cụ thể hơn) trả lại đúng giá trị đã chọn cho từng ô hoặc hàng. */
+.tintuc .post-content table tr[style*="vertical-align:top" i] > td,
+.tintuc .post-content table tr[style*="vertical-align: top" i] > td,
+.tintuc .post-content table tr[style*="vertical-align:top" i] > th,
+.tintuc .post-content table tr[style*="vertical-align: top" i] > th,
+.tintuc .post-content table tr[valign="top" i] > td,
+.tintuc .post-content table tr[valign="top" i] > th,
+.tintuc .post-content table td[style*="vertical-align:top" i],
+.tintuc .post-content table td[style*="vertical-align: top" i],
+.tintuc .post-content table th[style*="vertical-align:top" i],
+.tintuc .post-content table th[style*="vertical-align: top" i],
+.tintuc .post-content table td[valign="top" i],
+.tintuc .post-content table th[valign="top" i] { vertical-align: top !important; }
+
+.tintuc .post-content table tr[style*="vertical-align:middle" i] > td,
+.tintuc .post-content table tr[style*="vertical-align: middle" i] > td,
+.tintuc .post-content table tr[style*="vertical-align:middle" i] > th,
+.tintuc .post-content table tr[style*="vertical-align: middle" i] > th,
+.tintuc .post-content table tr[valign="middle" i] > td,
+.tintuc .post-content table tr[valign="center" i] > td,
+.tintuc .post-content table tr[valign="middle" i] > th,
+.tintuc .post-content table tr[valign="center" i] > th,
+.tintuc .post-content table td[style*="vertical-align:middle" i],
+.tintuc .post-content table td[style*="vertical-align: middle" i],
+.tintuc .post-content table th[style*="vertical-align:middle" i],
+.tintuc .post-content table th[style*="vertical-align: middle" i],
+.tintuc .post-content table td[valign="middle" i],
+.tintuc .post-content table td[valign="center" i],
+.tintuc .post-content table th[valign="middle" i],
+.tintuc .post-content table th[valign="center" i] { vertical-align: middle !important; }
+
+.tintuc .post-content table tr[style*="vertical-align:bottom" i] > td,
+.tintuc .post-content table tr[style*="vertical-align: bottom" i] > td,
+.tintuc .post-content table tr[style*="vertical-align:bottom" i] > th,
+.tintuc .post-content table tr[style*="vertical-align: bottom" i] > th,
+.tintuc .post-content table tr[valign="bottom" i] > td,
+.tintuc .post-content table tr[valign="bottom" i] > th,
+.tintuc .post-content table td[style*="vertical-align:bottom" i],
+.tintuc .post-content table td[style*="vertical-align: bottom" i],
+.tintuc .post-content table th[style*="vertical-align:bottom" i],
+.tintuc .post-content table th[style*="vertical-align: bottom" i],
+.tintuc .post-content table td[valign="bottom" i],
+.tintuc .post-content table th[valign="bottom" i] { vertical-align: bottom !important; }
+
+.tintuc .post-content table tr[style*="vertical-align:baseline" i] > td,
+.tintuc .post-content table tr[style*="vertical-align: baseline" i] > td,
+.tintuc .post-content table tr[style*="vertical-align:baseline" i] > th,
+.tintuc .post-content table tr[style*="vertical-align: baseline" i] > th,
+.tintuc .post-content table tr[valign="baseline" i] > td,
+.tintuc .post-content table tr[valign="baseline" i] > th,
+.tintuc .post-content table td[style*="vertical-align:baseline" i],
+.tintuc .post-content table td[style*="vertical-align: baseline" i],
+.tintuc .post-content table th[style*="vertical-align:baseline" i],
+.tintuc .post-content table th[style*="vertical-align: baseline" i],
+.tintuc .post-content table td[valign="baseline" i],
+.tintuc .post-content table th[valign="baseline" i] { vertical-align: baseline !important; }
+
 .tintuc .post-content table th { background: #f6e3bf; font-weight: 700; text-align: left; }
 
 .tintuc .post-content code { font-family: Consolas, "Courier New", monospace; font-size: .9em; }
