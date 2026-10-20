@@ -367,30 +367,20 @@ class AuthPopupController extends Controller
         $rawLogin = trim((string) $validated['username']);
         $isEmail = (bool) filter_var($rawLogin, FILTER_VALIDATE_EMAIL);
 
-        // 1. Kiểm tra tài khoản tồn tại theo username, email hoặc số điện thoại
+        // 1. ƯU TIÊN KIỂM TRA THEO TÊN TÀI KHOẢN (USERNAME) TRƯỚC
         $targetUser = User::query()
-            ->where(function ($q) use ($rawLogin, $isEmail) {
-                if ($isEmail) {
-                    $q->where('email', $rawLogin);
-                } else {
-                    $q->where('username', strtolower($rawLogin))
-                      ->orWhere('username', $rawLogin)
-                      ->orWhere('email', $rawLogin)
-                      ->orWhere('phone', $rawLogin);
-                }
-            })
+            ->where('username', strtolower($rawLogin))
+            ->orWhere('username', $rawLogin)
             ->first();
 
-        // 2. NẾU TÀI KHOẢN ĐANG BỊ KHOÁ -> BÁO NGAY TRƯỚC KHI KIỂM TRA MẬT KHẨU
-        if ($targetUser && $targetUser->status === 'locked') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
-            ]);
+        // 2. NẾU KHÔNG PHẢI USERNAME: TÌM THEO EMAIL
+        if (! $targetUser && $isEmail) {
+            $targetUser = User::query()->where('email', $rawLogin)->first();
         }
 
-        // Nếu người chơi nhập số điện thoại mà số này có tài khoản bị khoá
-        if (! $isEmail && preg_match('/^[0-9]{9,12}$/', $rawLogin)) {
+        // 3. NẾU KHÔNG PHẢI USERNAME/EMAIL: TÌM THEO SỐ ĐIỆN THOẠI
+        if (! $targetUser && ! $isEmail && preg_match('/^[0-9]{9,12}$/', $rawLogin)) {
+            // Khi đăng nhập bằng SĐT: nếu SĐT này có tài khoản bị khoá thì chặn
             $lockedWithPhone = User::query()->where('phone', $rawLogin)->where('status', 'locked')->exists();
             if ($lockedWithPhone) {
                 return response()->json([
@@ -398,6 +388,16 @@ class AuthPopupController extends Controller
                     'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
                 ]);
             }
+
+            $targetUser = User::query()->where('phone', $rawLogin)->first();
+        }
+
+        // 4. NẾU TÀI KHOẢN ĐANG BỊ KHOÁ -> BÁO NGAY TRƯỚC KHI KIỂM TRA MẬT KHẨU
+        if ($targetUser && $targetUser->status === 'locked') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+            ]);
         }
 
         // 3. Chỉ khi tài khoản KHÔNG bị khoá mới kiểm tra mật khẩu

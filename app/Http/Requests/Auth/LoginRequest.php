@@ -43,12 +43,31 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $rawInput = trim((string) $this->input('email'));
+        $isEmail = (bool) filter_var($rawInput, FILTER_VALIDATE_EMAIL);
+
+        // 1. Ưu tiên tìm theo username trước
         $targetUser = \App\Models\User::query()
-            ->where('email', $rawInput)
-            ->orWhere('username', strtolower($rawInput))
+            ->where('username', strtolower($rawInput))
             ->orWhere('username', $rawInput)
-            ->orWhere('phone', $rawInput)
             ->first();
+
+        // 2. Không tìm thấy username -> tìm theo email
+        if (! $targetUser && $isEmail) {
+            $targetUser = \App\Models\User::query()->where('email', $rawInput)->first();
+        }
+
+        // 3. Không tìm thấy username/email -> tìm theo số điện thoại
+        if (! $targetUser && ! $isEmail && preg_match('/^[0-9]{9,12}$/', $rawInput)) {
+            // Khi đăng nhập bằng SĐT: nếu SĐT này có tài khoản bị khoá thì chặn
+            $lockedWithPhone = \App\Models\User::query()->where('phone', $rawInput)->where('status', 'locked')->exists();
+            if ($lockedWithPhone) {
+                throw ValidationException::withMessages([
+                    'email' => 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ Admin để được hỗ trợ.',
+                ]);
+            }
+
+            $targetUser = \App\Models\User::query()->where('phone', $rawInput)->first();
+        }
 
         if ($targetUser && $targetUser->status === 'locked') {
             throw ValidationException::withMessages([
