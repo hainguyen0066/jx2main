@@ -181,6 +181,10 @@
                 <p class="acc-otp-msg">
                     Mã OTP đã gửi đến <strong id="acc-phone-target">{{ !empty($user->phone) ? $phoneMasked : '' }}</strong> qua Zalo.
                 </p>
+                <p id="acc-phone-new-preview" style="font-size:13px;color:#4b5563;margin:0 0 10px 0;line-height:1.4;">
+                    SĐT mới sẽ đổi: <strong id="acc-phone-new-num" style="color:#c2410c;font-weight:700;"></strong>
+                    <button type="button" onclick="accResendOtp()" style="background:none;border:none;padding:0;margin-left:6px;font-size:12px;color:#2563eb;text-decoration:underline;cursor:pointer;">(Đổi số khác)</button>
+                </p>
                 <div class="acc-inline-row">
                     <input type="text" id="acc-input-otp" class="acc-inline-input"
                            placeholder="Mã OTP 6 số" maxlength="6"
@@ -314,4 +318,7 @@
         </a>
     @endforeach
 </div>
+
+{{-- Modal Xác nhận đổi số điện thoại --}}
+@include('frontend.account._modal_confirm_phone')
 @endsection

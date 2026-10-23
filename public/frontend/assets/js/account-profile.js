@@ -141,6 +141,12 @@
                 show('acc-phone-s2');
                 var targetEl = document.getElementById('acc-phone-target');
                 if (targetEl) targetEl.textContent = data.target_phone || phone;
+                var newNumEl = document.getElementById('acc-phone-new-num');
+                if (newNumEl) newNumEl.textContent = phone;
+                if (data.dev_otp) {
+                    var otpInput = document.getElementById('acc-input-otp');
+                    if (otpInput) otpInput.value = data.dev_otp;
+                }
                 accOtpCountdown();
             } else {
                 showErr('acc-err-phone', data.message || 'Không thể gửi OTP.');
@@ -158,6 +164,11 @@
         hide('acc-btn-resend');
         hideErr('acc-err-otp');
         if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
+        var inp = document.getElementById('acc-input-phone');
+        if (inp) {
+            inp.focus();
+            inp.select();
+        }
     };
 
     function accOtpCountdown() {
@@ -184,13 +195,99 @@
         _phoneOtpTimer = setInterval(tick, 1000);
     }
 
+    /* ---- phone OTP confirmation modal flow ---- */
+    window.accOpenPhoneConfirmModal = function (phone) {
+        var modal = document.getElementById('modalConfirmPhone');
+        if (!modal) {
+            accDoVerifyPhoneOtp();
+            return;
+        }
+
+        // Format: 0913 627 616
+        var formatted = phone.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3');
+        var phoneEl = document.getElementById('accConfirmModalPhone');
+        if (phoneEl) phoneEl.textContent = formatted;
+
+        var phoneInlineEl = document.getElementById('accConfirmModalPhoneInline');
+        if (phoneInlineEl) phoneInlineEl.textContent = phone;
+
+        var errEl = document.getElementById('accPhoneConfirmModalErr');
+        if (errEl) {
+            errEl.textContent = '';
+            errEl.style.display = 'none';
+        }
+
+        var btn = document.getElementById('accBtnDoConfirmPhone');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Xác nhận đổi ngay';
+        }
+
+        modal.style.display = 'flex';
+    };
+
+    window.accClosePhoneConfirmModal = function (goBackToEdit) {
+        var modal = document.getElementById('modalConfirmPhone');
+        if (modal) modal.style.display = 'none';
+
+        if (goBackToEdit) {
+            accResendOtp();
+        }
+    };
+
+    // Khi người dùng bấm "Xác nhận đổi số": kiểm tra hợp lệ và MỞ POPUP XÁC NHẬN
     window.accVerifyOtp = window.accVerifyPhoneOtp = function () {
         var phone = document.getElementById('acc-input-phone').value.trim();
         var otp   = document.getElementById('acc-input-otp').value.trim();
         hideErr('acc-err-otp');
 
-        var btn = document.getElementById('acc-btn-verify');
-        if (btn) { btn.disabled = true; btn.textContent = 'Đang xác minh...'; }
+        if (!phone) {
+            showErr('acc-err-otp', 'Vui lòng nhập số điện thoại mới.');
+            return;
+        }
+
+        if (!/^(09|03|05|07|08)[0-9]{8}$/.test(phone)) {
+            showErr('acc-err-otp', 'Số điện thoại không đúng định dạng (10 số, đầu số 03/05/07/08/09).');
+            return;
+        }
+
+        if (!otp) {
+            showErr('acc-err-otp', 'Vui lòng nhập mã OTP.');
+            return;
+        }
+
+        if (!/^[0-9]{6}$/.test(otp)) {
+            showErr('acc-err-otp', 'Mã OTP phải gồm đủ 6 chữ số.');
+            return;
+        }
+
+        // Mở popup xác nhận để người dùng đối chiếu kỹ số mới
+        accOpenPhoneConfirmModal(phone);
+    };
+
+    // Khi bấm "Xác nhận đổi ngay" trong popup xác nhận
+    window.accDoVerifyPhoneOtp = function () {
+        var phone = document.getElementById('acc-input-phone').value.trim();
+        var otp   = document.getElementById('acc-input-otp').value.trim();
+        hideErr('acc-err-otp');
+
+        var modalErrEl = document.getElementById('accPhoneConfirmModalErr');
+        if (modalErrEl) {
+            modalErrEl.textContent = '';
+            modalErrEl.style.display = 'none';
+        }
+
+        var btn = document.getElementById('accBtnDoConfirmPhone');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Đang xử lý...';
+        }
+
+        var verifyBtn = document.getElementById('acc-btn-verify');
+        if (verifyBtn) {
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Đang xác minh...';
+        }
 
         fetch(window.ACC_PHONE_OTP_VERIFY_URL, {
             method: 'POST',
@@ -204,9 +301,15 @@
         .then(function (data) {
             if (btn) {
                 btn.disabled = false;
-                btn.textContent = document.getElementById('acc-val-phone')?.textContent?.indexOf('Chưa có') === -1 ? 'Xác nhận đổi số' : 'Xác minh';
+                btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Xác nhận đổi ngay';
             }
+            if (verifyBtn) {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = document.getElementById('acc-val-phone')?.textContent?.indexOf('Chưa có') === -1 ? 'Xác nhận đổi số' : 'Xác minh';
+            }
+
             if (data.success) {
+                accClosePhoneConfirmModal(false);
                 if (_phoneOtpTimer) clearInterval(_phoneOtpTimer);
                 var masked = data.phone_masked || (phone.slice(0, 3) + '*****' + phone.slice(-3));
                 var valEl = document.getElementById('acc-val-phone');
@@ -228,25 +331,86 @@
                 window.accClosePanel('phone');
                 accUpdateCompletion();
 
-                // reset steps for next open
+                // Reset steps for next open
                 show('acc-phone-s1');
                 hide('acc-phone-s2');
                 var inpPhone = document.getElementById('acc-input-phone');
                 var inpOtp = document.getElementById('acc-input-otp');
                 if (inpPhone) inpPhone.value = '';
                 if (inpOtp) inpOtp.value = '';
+
+                alert('Cập nhật số điện thoại thành công sang số ' + phone + '!');
             } else {
-                showErr('acc-err-otp', data.message || 'OTP không đúng.');
+                var errMsg = data.message || 'OTP không đúng.';
+                if (modalErrEl) {
+                    modalErrEl.textContent = errMsg;
+                    modalErrEl.style.display = 'block';
+                }
+                showErr('acc-err-otp', errMsg);
             }
         })
         .catch(function () {
             if (btn) {
                 btn.disabled = false;
-                btn.textContent = 'Xác nhận';
+                btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Xác nhận đổi ngay';
             }
-            showErr('acc-err-otp', 'Có lỗi xảy ra. Vui lòng thử lại.');
+            if (verifyBtn) {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Xác nhận';
+            }
+            var errNetwork = 'Có lỗi xảy ra. Vui lòng thử lại.';
+            if (modalErrEl) {
+                modalErrEl.textContent = errNetwork;
+                modalErrEl.style.display = 'block';
+            }
+            showErr('acc-err-otp', errNetwork);
         });
     };
+
+    // Xử lý đóng modal khi click ra ngoài overlay hoặc ấn ESC
+    document.addEventListener('click', function (e) {
+        var modal = document.getElementById('modalConfirmPhone');
+        if (modal && e.target === modal) {
+            accClosePhoneConfirmModal(false);
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            var modal = document.getElementById('modalConfirmPhone');
+            if (modal && modal.style.display !== 'none') {
+                accClosePhoneConfirmModal(false);
+            }
+        }
+    });
+
+    // Bắt phím Enter trong ô OTP và Phone
+    function setupPhoneKeybindings() {
+        var otpInp = document.getElementById('acc-input-otp');
+        if (otpInp) {
+            otpInp.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    accVerifyPhoneOtp();
+                }
+            });
+        }
+        var phoneInp = document.getElementById('acc-input-phone');
+        if (phoneInp) {
+            phoneInp.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    accSendPhoneOtp();
+                }
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupPhoneKeybindings);
+    } else {
+        setupPhoneKeybindings();
+    }
 
     /* ---- recalculate completion % on the fly ---- */
     function accUpdateCompletion() {

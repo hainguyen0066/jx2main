@@ -294,11 +294,15 @@ class UserAccountController extends Controller
             ]);
 
             $targetMasked = self::maskPhone($oldPhone);
+            $isFakeOtp = (bool) config('services.zalo_oa.fake_otp');
 
             return response()->json([
-                'success' => true,
-                'message' => "Mã OTP xác nhận đã được gửi về số hiện tại ({$targetMasked}) qua Zalo.",
+                'success'      => true,
+                'message'      => $isFakeOtp
+                    ? "Mã OTP xác nhận đã được gửi về số hiện tại ({$targetMasked}) qua Zalo. (Mã test: {$otp})"
+                    : "Mã OTP xác nhận đã được gửi về số hiện tại ({$targetMasked}) qua Zalo.",
                 'target_phone' => $targetMasked,
+                'dev_otp'      => $isFakeOtp ? $otp : null,
             ]);
         }
 
