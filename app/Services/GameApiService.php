@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -19,11 +18,8 @@ class GameApiService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(
-            Setting::get('game_api_base_url') ?: config('services.game_api.base_url', 'http://api.tinhtrongthienha.vn/v2'),
-            '/'
-        );
-        $this->key = (string) (Setting::get('game_api_key') ?: config('services.game_api.key', ''));
+        $this->baseUrl = rtrim((string) config('services.game_api.base_url', 'http://api.tinhtrongthienha.vn/v2'), '/');
+        $this->key = (string) config('services.game_api.key', '');
     }
 
     /**
