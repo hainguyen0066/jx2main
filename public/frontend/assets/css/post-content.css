@@ -76,6 +76,24 @@
    nên vertical-align không có tác dụng, không bị ảnh hưởng. */
 .tintuc .post-content img { vertical-align: middle; }
 .tintuc .post-content figure { margin: 1em auto; }
+
+/* Video YouTube / iframe trong bài viết: tự co giãn vừa khít khung bài viết (tỉ lệ 16:9) */
+.tintuc .post-content .video-embed-wrapper {
+    width: 100%;
+    margin: 1em 0;
+}
+.tintuc .post-content .video-embed-wrapper iframe,
+.tintuc .post-content iframe[src*="youtube.com"],
+.tintuc .post-content iframe[src*="youtube-nocookie.com"],
+.tintuc .post-content iframe[src*="vimeo.com"] {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 6px;
+}
 .tintuc .post-content figure.image.image-style-side,
 .tintuc .post-content figure.image.image-style-align-right { margin-left: 1.2em; }
 
