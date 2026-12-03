@@ -24,12 +24,11 @@
 	 <div class="figuretop home-hero-media" data-home-hero>
         <img class="home-hero-fallback" src="{{ $fe('images/mainfigure.png') }}" alt="">
         <video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true">
-            <source data-src="{{ asset('frontend/assets/video/video_home.webm') }}" type="video/webm">
-            <source data-src="{{ asset('frontend/assets/video/video_home.mp4') }}" type="video/mp4">
+            <source data-src="{{ asset_v('frontend/assets/video/video_home.webm') }}" type="video/webm">
         </video>
     </div>	
 		
-    <div class="slogan home-hero-slogan"><img src="{{ $fe('images/slogan.png') }}" alt=""></div>
+    <div class="slogan home-hero-slogan"><img src="{{ asset_v('frontend/assets/images/slogan.png') }}" alt=""></div>
 
     {{-- Cụm nút Đăng ký / Nạp thẻ / tải game --}}
     <div class="main-menu">

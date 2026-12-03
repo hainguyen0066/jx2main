@@ -155,6 +155,20 @@
         display: none;
     }
 
+    body.home-page:not(.home-hero-video-ready) .home-hero-media {
+        display: none;
+    }
+
+    body.home-page:not(.home-hero-video-ready) .wrapper {
+        margin-top: 38vw;
+    }
+
+    body.home-page:not(.home-hero-video-ready) .slogan {
+        display: block;
+        width: 72vw;
+        margin: 0 auto 2vw;
+    }
+
     .home-hero-media .home-hero-video {
         width: 100%;
         height: 100%;
