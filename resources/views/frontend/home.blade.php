@@ -29,7 +29,7 @@
         </video>
     </div>	
 		
-    <div class="slogan home-hero-slogan"><img src="{{ asset_v('frontend/assets/images/slogan.png') }}" alt=""></div>
+    <div class="slogan home-hero-slogan"><img src="{{ $fe('images/slogan.png') }}" alt=""></div>
 
     {{-- Cụm nút Đăng ký / Nạp thẻ / tải game --}}
     <div class="main-menu">
