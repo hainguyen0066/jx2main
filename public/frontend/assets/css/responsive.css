@@ -155,15 +155,15 @@
         display: none;
     }
 
-    body.home-page:not(.home-hero-video-ready) .home-hero-media {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .home-hero-media {
         display: none;
     }
 
-    body.home-page:not(.home-hero-video-ready) .wrapper {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .wrapper {
         margin-top: 38vw;
     }
 
-    body.home-page:not(.home-hero-video-ready) .slogan {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .slogan {
         display: block;
         width: 72vw;
         margin: 0 auto 2vw;
