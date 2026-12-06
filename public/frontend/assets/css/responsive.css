@@ -160,13 +160,13 @@
     }
 
     body.home-page:not(.bg-detail):not(.home-hero-video-ready) .wrapper {
-        margin-top: 38vw;
+        margin-top: 49vw;
     }
 
     body.home-page:not(.bg-detail):not(.home-hero-video-ready) .slogan {
         display: block;
-        width: 72vw;
-        margin: 0 auto 2vw;
+        width: 62vw;
+        margin: 0 auto 1.5vw;
     }
 
     .home-hero-media .home-hero-video {
