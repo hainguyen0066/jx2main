@@ -23,7 +23,8 @@
 
 	 <div class="figuretop home-hero-media" data-home-hero>
         <img class="home-hero-fallback" src="{{ $fe('images/mainfigure.png') }}" alt="">
-        <video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true">
+        <video class="home-hero-video" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true">
+            <source data-src="{{ asset_v('frontend/assets/video/video_home.mp4') }}" type="video/mp4">
             <source data-src="{{ asset_v('frontend/assets/video/video_home.webm') }}" type="video/webm">
         </video>
     </div>	
@@ -228,14 +229,24 @@
         var video = hero.querySelector('.home-hero-video');
         if (!video) return;
 
+        video.muted = true;
+        video.playsInline = true;
+
         video.querySelectorAll('source[data-src]').forEach(function (source) {
             source.src = source.dataset.src;
         });
 
-        video.addEventListener('loadeddata', function () {
+        var ready = false;
+        function markReady() {
+            if (ready) return;
+            ready = true;
             hero.classList.add('is-video-ready');
-			document.body.classList.add('home-hero-video-ready');
-        });
+            document.body.classList.add('home-hero-video-ready');
+        }
+
+        video.addEventListener('loadeddata', markReady);
+        video.addEventListener('canplay', markReady);
+        video.addEventListener('playing', markReady);
 
         video.load();
 
