@@ -588,6 +588,28 @@ a:hover {
   opacity: 1;
 }
 
+.home-hero-media .home-hero-webview-img {
+  display: none;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+}
+
+body.home-hero-webview .home-hero-media .home-hero-webview-img {
+  display: block;
+}
+
+body.home-hero-webview .home-hero-media .home-hero-video,
+body.home-hero-webview .home-hero-media .home-hero-fallback {
+  display: none;
+}
+
+body.home-hero-webview .home-hero-slogan img {
+  opacity: 0;
+}
+
 .home-hero-media .home-hero-video {
   position: absolute;
   top: 0;

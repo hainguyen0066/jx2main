@@ -23,6 +23,7 @@
 
 	 <div class="figuretop home-hero-media" data-home-hero>
         <img class="home-hero-fallback" src="{{ $fe('images/mainfigure.png') }}" alt="">
+        <img class="home-hero-webview-img" src="{{ asset_v('frontend/assets/images/hero-webview.jpg') }}" alt="">
         <video class="home-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true">
             <source data-src="{{ asset_v('frontend/assets/video/video_home.mp4') }}" data-mobile-src="{{ asset_v('frontend/assets/video/video_home_mobile.mp4') }}" type="video/mp4">
             <source data-src="{{ asset_v('frontend/assets/video/video_home.webm') }}" type="video/webm">
@@ -225,6 +226,17 @@
     (function () {
         var hero = document.querySelector('[data-home-hero]');
         if (!hero) return;
+
+        // Trong các trình duyệt in-app (Zalo, Facebook, Messenger, TikTok, WebView...),
+        // dùng ảnh hero tĩnh chuẩn khung hình thay cho video để tránh bị chặn autoplay.
+        var ua = navigator.userAgent || '';
+        var isInAppWebView = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|BytedanceWebview|Musical_ly|TikTok|Line\/|MicroMessenger|\bwv\b/i.test(ua)
+            || (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua));
+
+        if (isInAppWebView) {
+            document.body.classList.add('home-hero-webview');
+            return;
+        }
 
         var video = hero.querySelector('.home-hero-video');
         if (!video) return;

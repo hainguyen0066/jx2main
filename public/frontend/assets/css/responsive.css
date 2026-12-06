@@ -155,15 +155,15 @@
         display: none;
     }
 
-    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .home-hero-media {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready):not(.home-hero-webview) .home-hero-media {
         display: none;
     }
 
-    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .wrapper {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready):not(.home-hero-webview) .wrapper {
         margin-top: 49vw;
     }
 
-    body.home-page:not(.bg-detail):not(.home-hero-video-ready) .slogan {
+    body.home-page:not(.bg-detail):not(.home-hero-video-ready):not(.home-hero-webview) .slogan {
         display: block;
         width: 62vw;
         margin: 0 auto 1.5vw;
