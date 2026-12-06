@@ -23,8 +23,8 @@
 
 	 <div class="figuretop home-hero-media" data-home-hero>
         <img class="home-hero-fallback" src="{{ $fe('images/mainfigure.png') }}" alt="">
-        <video class="home-hero-video" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true">
-            <source data-src="{{ asset_v('frontend/assets/video/video_home.mp4') }}" type="video/mp4">
+        <video class="home-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true">
+            <source data-src="{{ asset_v('frontend/assets/video/video_home.mp4') }}" data-mobile-src="{{ asset_v('frontend/assets/video/video_home_mobile.mp4') }}" type="video/mp4">
             <source data-src="{{ asset_v('frontend/assets/video/video_home.webm') }}" type="video/webm">
         </video>
     </div>	
@@ -229,11 +229,15 @@
         var video = hero.querySelector('.home-hero-video');
         if (!video) return;
 
+        var isMobile = window.innerWidth <= 1000;
         video.muted = true;
+        video.defaultMuted = true;
         video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
 
         video.querySelectorAll('source[data-src]').forEach(function (source) {
-            source.src = source.dataset.src;
+            source.src = (isMobile && source.dataset.mobileSrc) ? source.dataset.mobileSrc : source.dataset.src;
         });
 
         var ready = false;
@@ -249,13 +253,25 @@
         video.addEventListener('playing', markReady);
 
         video.load();
+        if (video.readyState >= 2) markReady();
 
-        var playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(function () {
-                // Autoplay bị trình duyệt chặn — giữ nguyên ảnh fallback.
-            });
+        function tryPlay() {
+            var playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () {
+                    // Autoplay bị chặn (vd: Zalo WebView / Low Power Mode) — thử phát lại khi người dùng chạm màn hình.
+                    var unlock = function () {
+                        video.muted = true;
+                        video.play().catch(function () {});
+                    };
+                    window.addEventListener('touchstart', unlock, { once: true, passive: true });
+                    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+                    window.addEventListener('click', unlock, { once: true, passive: true });
+                });
+            }
         }
+
+        tryPlay();
     })();
     </script>
     @endpush
