@@ -8,6 +8,7 @@ use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsController;
 use App\Http\Controllers\Frontend\DepositController as FrontendDepositController;
 use App\Http\Controllers\Frontend\ForgotPasswordController;
+use App\Http\Controllers\Frontend\ForgotUsernameController;
 use App\Http\Controllers\Frontend\KnbExchangeController;
 use App\Http\Controllers\Frontend\RegisterController;
 use App\Http\Controllers\Frontend\UserAccountController;
@@ -51,6 +52,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/quen-mat-khau/gui-otp',   [ForgotPasswordController::class, 'sendOtp'])->middleware('throttle:5,1')->name('password.forgot.send');
     Route::post('/quen-mat-khau/xac-minh',  [ForgotPasswordController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('password.forgot.verify');
     Route::post('/quen-mat-khau/dat-lai',   [ForgotPasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.forgot.reset');
+
+    // Quên tài khoản (ID) bằng OTP Zalo (2 bước trên 1 trang, hiển thị 1 lần)
+    Route::get('/quen-tai-khoan',           [ForgotUsernameController::class, 'show'])->name('username.forgot');
+    Route::post('/quen-tai-khoan/gui-otp',  [ForgotUsernameController::class, 'sendOtp'])->middleware('throttle:5,1')->name('username.forgot.send');
+    Route::post('/quen-tai-khoan/xac-minh', [ForgotUsernameController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('username.forgot.verify');
 });
 
 // Bootstrap token Zalo OA (1 lần duy nhất, bảo vệ bằng setup_key)

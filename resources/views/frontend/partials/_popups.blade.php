@@ -250,7 +250,7 @@
                 <img src="{{ $fe('images/icon-pw.png') }}" alt="" class="popup-icon">
                 <input type="password" id="login-password" placeholder="Mật khẩu">
             </div>
-            <div class="forgotpass"><a href="{{ route('password.forgot') }}">Bạn quên mật khẩu?</a></div>
+            <div class="forgotpass"><a href="{{ route('username.forgot') }}">Quên tài khoản?</a> · <a href="{{ route('password.forgot') }}">Bạn quên mật khẩu?</a></div>
             <p id="login-message" style="display:none; margin:.5vw 0 0; font-size:.85vw; font-weight:600;"></p>
             <div class="submit">
                 <a href="javascript:void(0);" id="btn-login-submit" class="cusor bright-12">ĐĂNG NHẬP</a>

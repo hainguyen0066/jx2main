@@ -76,7 +76,10 @@
                     <p class="fp-hint">Đang chuyển hướng...</p>
                 </div>
 
-                <a href="{{ url('/') }}" class="fp-back">← Về trang chủ</a>
+                <div class="fp-links" style="margin-top:18px;">
+                    <a href="{{ url('/') }}">← Về trang chủ</a>
+                    <a href="{{ route('username.forgot') }}">Quên tài khoản?</a>
+                </div>
             </div>
     </div>
 @endsection

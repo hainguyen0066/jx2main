@@ -43,6 +43,7 @@
 
             <div class="fp-bot">
                 <a href="{{ route('register.page') }}" class="accent">Đăng ký mới</a>
+                <a href="{{ route('username.forgot') }}">Quên tài khoản?</a>
                 <a href="{{ route('password.forgot') }}">Quên mật khẩu?</a>
             </div>
         </div>
