@@ -601,6 +601,10 @@ a:hover {
   mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
 }
 
+.home-hero-media .home-hero-video::-webkit-media-controls {
+  display: none !important;
+}
+
 .home-hero-media.is-video-ready .home-hero-video {
   opacity: 1;
 }

@@ -242,27 +242,26 @@
 
         var ready = false;
         function markReady() {
-            if (ready) return;
+            if (ready || video.paused) return;
             ready = true;
             hero.classList.add('is-video-ready');
             document.body.classList.add('home-hero-video-ready');
         }
 
-        video.addEventListener('loadeddata', markReady);
-        video.addEventListener('canplay', markReady);
+        // Chỉ hiện video khi thực sự đang phát để tránh hiện nút Play/timeline mặc định của iOS khi bị chặn autoplay.
         video.addEventListener('playing', markReady);
 
         video.load();
-        if (video.readyState >= 2) markReady();
+        if (!video.paused && video.readyState >= 2) markReady();
 
         function tryPlay() {
             var playPromise = video.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-                playPromise.catch(function () {
-                    // Autoplay bị chặn (vd: Zalo WebView / Low Power Mode) — thử phát lại khi người dùng chạm màn hình.
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(markReady).catch(function () {
+                    // Autoplay bị chặn (vd: Zalo WebView / Low Power Mode) — giữ ảnh tĩnh, thử phát lại khi người dùng chạm màn hình.
                     var unlock = function () {
                         video.muted = true;
-                        video.play().catch(function () {});
+                        video.play().then(markReady).catch(function () {});
                     };
                     window.addEventListener('touchstart', unlock, { once: true, passive: true });
                     window.addEventListener('pointerdown', unlock, { once: true, passive: true });
