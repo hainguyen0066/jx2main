@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
-@section('title', 'Chính Sách Quyền Riêng Tư - Tình Trong Thiên Hạ')
-@section('meta_description', 'Chính sách quyền riêng tư của game Tình Trong Thiên Hạ (Võ Lâm Truyền Kỳ). Thông tin về thu thập, sử dụng và bảo vệ dữ liệu cá nhân của người dùng.')
+@section('title', 'Chính Sách Quyền Riêng Tư - Tống Liêu Kỳ Truyện')
+@section('meta_description', 'Chính sách quyền riêng tư của game Tống Liêu Kỳ Truyện (Võ Lâm Truyền Kỳ 2). Thông tin về thu thập, sử dụng và bảo vệ dữ liệu cá nhân của người dùng.')
 @section('body-class', 'bg-detail')
 
 @section('content')
@@ -19,7 +19,7 @@
                 <section class="section">
                     <p><em>Ngày hiệu lực: 01/08/2026 &nbsp;|&nbsp; Cập nhật lần cuối: 17/08/2026</em></p>
 
-                    <p>LOHIGAME CO., LTD ("chúng tôi", "công ty") trân trọng quyền riêng tư của bạn. Chính sách này mô tả cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân của bạn khi bạn sử dụng game <strong>Tình Trong Thiên Hạ</strong> (bao gồm ứng dụng di động, website <strong>tinhtrongthienha.vn</strong> và các dịch vụ liên quan, gọi chung là "Dịch vụ").</p>
+                    <p>LOHIGAME CO., LTD ("chúng tôi", "công ty") trân trọng quyền riêng tư của bạn. Chính sách này mô tả cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân của bạn khi bạn sử dụng game <strong>Tống Liêu Kỳ Truyện</strong> (bao gồm ứng dụng di động, website <strong>tinhtrongthienha.vn</strong> và các dịch vụ liên quan, gọi chung là "Dịch vụ").</p>
 
                     <p>Bằng việc đăng ký tài khoản hoặc sử dụng Dịch vụ, bạn đồng ý với các điều khoản trong Chính sách này. Nếu bạn không đồng ý, vui lòng ngừng sử dụng Dịch vụ.</p>
 

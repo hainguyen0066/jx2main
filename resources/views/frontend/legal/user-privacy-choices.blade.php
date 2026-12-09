@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
-@section('title', 'Lựa Chọn Quyền Riêng Tư - Tình Trong Thiên Hạ')
-@section('meta_description', 'Quản lý quyền riêng tư của bạn trong game Tình Trong Thiên Hạ. Yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân, hủy đăng ký thông báo marketing.')
+@section('title', 'Lựa Chọn Quyền Riêng Tư - Tống Liêu Kỳ Truyện')
+@section('meta_description', 'Quản lý quyền riêng tư của bạn trong game Tống Liêu Kỳ Truyện. Yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân, hủy đăng ký thông báo marketing.')
 @section('body-class', 'bg-detail')
 
 @section('content')
@@ -19,7 +19,7 @@
                 <section class="section">
                     <p><em>Ngày hiệu lực: 01/08/2026 &nbsp;|&nbsp; Cập nhật lần cuối: 17/08/2026</em></p>
 
-                    <p>Trang này giải thích các quyền riêng tư bạn có và cách thực hiện chúng khi sử dụng game <strong>Tình Trong Thiên Hạ</strong> do <strong>LOHIGAME CO., LTD</strong> vận hành. Xem thêm <a href="{{ url('/privacy-policy') }}" style="color:inherit;text-decoration:underline;">Chính Sách Quyền Riêng Tư</a> để biết thông tin đầy đủ về cách chúng tôi xử lý dữ liệu của bạn.</p>
+                    <p>Trang này giải thích các quyền riêng tư bạn có và cách thực hiện chúng khi sử dụng game <strong>Tống Liêu Kỳ Truyện</strong> do <strong>LOHIGAME CO., LTD</strong> vận hành. Xem thêm <a href="{{ url('/privacy-policy') }}" style="color:inherit;text-decoration:underline;">Chính Sách Quyền Riêng Tư</a> để biết thông tin đầy đủ về cách chúng tôi xử lý dữ liệu của bạn.</p>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
 
@@ -64,9 +64,9 @@
                     <h2>4. HỦY ĐĂNG KÝ THÔNG BÁO MARKETING</h2>
                     <p>Bạn có thể từ chối nhận thông tin quảng cáo, khuyến mãi và thông báo sự kiện:</p>
                     <ul>
-                        <li><strong>Thông báo đẩy (Push Notification):</strong> vào <em>Cài đặt điện thoại → Ứng dụng → Tình Trong Thiên Hạ → Thông báo</em> → tắt thông báo.</li>
+                        <li><strong>Thông báo đẩy (Push Notification):</strong> vào <em>Cài đặt điện thoại → Ứng dụng → Tống Liêu Kỳ Truyện → Thông báo</em> → tắt thông báo.</li>
                         <li><strong>Email marketing:</strong> nhấn liên kết <em>"Hủy đăng ký"</em> ở cuối mỗi email, hoặc gửi yêu cầu đến <strong>support@tinhtrongthienha.vn</strong>.</li>
-                        <li><strong>Tin nhắn Zalo:</strong> chặn hoặc hủy theo dõi trang Zalo OA của Tình Trong Thiên Hạ.</li>
+                        <li><strong>Tin nhắn Zalo:</strong> chặn hoặc hủy theo dõi trang Zalo OA của Tống Liêu Kỳ Truyện.</li>
                     </ul>
                     <p>Lưu ý: Hủy đăng ký marketing <strong>không ảnh hưởng</strong> đến thông báo hệ thống quan trọng (bảo trì server, thay đổi tài khoản, xác minh giao dịch).</p>
 

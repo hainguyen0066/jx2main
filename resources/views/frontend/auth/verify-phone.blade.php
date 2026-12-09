@@ -5,7 +5,7 @@
 --}}
 @extends('layouts.auth')
 
-@section('title', 'Xác Thực Số Điện Thoại - ' . \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ'))
+@section('title', 'Xác Thực Số Điện Thoại - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @push('styles')
     @include('frontend.auth._styles')

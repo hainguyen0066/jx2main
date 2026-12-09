@@ -12,7 +12,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ') }}</title>
+    <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</title>
     <link rel="shortcut icon" href="{{ asset('frontend/assets/images/avt.png') }}">
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap&subset=vietnamese" rel="stylesheet">
     <style>
@@ -57,7 +57,7 @@
 <body class="auth-body">
     <div class="auth-header">
         <div class="auth-header__inner">
-            <a href="{{ url('/') }}"><img src="{{ asset('frontend/assets/images/logo.png') }}" alt="{{ \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ') }}"></a>
+            <a href="{{ url('/') }}"><img src="{{ asset('jx2-assets/images/logo.webp') }}" alt="{{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}"></a>
         </div>
     </div>
 

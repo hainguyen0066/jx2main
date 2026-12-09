@@ -18,7 +18,7 @@ class AppStoreDownloadController extends Controller
         return view('app-store-download', [
             'storeLink'    => Setting::get('appstore_redirect_store_link', ''),
             'webStoreLink' => Setting::get('appstore_redirect_web_link', ''),
-            'appName'      => 'Tình Trong Thiên Hạ',
+            'appName'      => \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'),
         ]);
     }
 }

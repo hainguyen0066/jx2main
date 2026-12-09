@@ -8,7 +8,7 @@
 --}}
 @extends('layouts.frontend')
 
-@section('title', 'Kết quả nạp KPoint - ' . \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ'))
+@section('title', 'Kết quả nạp KPoint - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 @section('body-class', 'bg-detail')
 
 @section('content')

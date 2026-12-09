@@ -47,7 +47,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ') }}</title>
+    <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</title>
     <link rel="shortcut icon" href="{{ $fe('images/avt.png') }}">
     <link href="{{ asset_v('frontend/assets/css/account.css') }}" rel="stylesheet">
     <link href="{{ asset_v('frontend/assets/css/account-edit.css') }}" rel="stylesheet">
@@ -64,7 +64,7 @@
         {{-- Brand / back to game --}}
         <a href="{{ url('/') }}" class="acc-app__brand">
             <img src="{{ $fe('images/avt.png') }}" alt="Logo">
-            <span>{{ \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ') }}</span>
+            <span>{{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</span>
         </a>
 
         {{-- Navigation --}}

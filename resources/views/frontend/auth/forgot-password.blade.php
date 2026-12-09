@@ -7,7 +7,7 @@
 --}}
 @extends('layouts.auth')
 
-@section('title', 'Quên Mật Khẩu - ' . \App\Models\Setting::get('site_name', 'Tình Trong Thiên Hạ'))
+@section('title', 'Quên Mật Khẩu - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @push('styles')
     @include('frontend.auth._styles')
