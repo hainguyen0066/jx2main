@@ -23,6 +23,13 @@
             }
         }
     }
+    if ($communityLinks === []) {
+        $communityLinks = [
+            ['label' => 'Fanpage Tống Liêu', 'url' => '#'],
+            ['label' => 'Nhóm Zalo Cộng Đồng', 'url' => '#'],
+            ['label' => 'Group Võ Lâm 2', 'url' => '#'],
+        ];
+    }
 
     $dlAppstore = $validUrl(trim((string) \App\Models\Setting::get('download_appstore', '')));
     $dlGgplay   = $validUrl(trim((string) \App\Models\Setting::get('download_ggplay', '')));
@@ -82,22 +89,18 @@
                 @if ($depositEnabled)
                     <a href="{{ route('deposit.create') }}" class="{{ request()->routeIs('deposit.*') ? 'active' : '' }}">Nạp thẻ</a>
                 @endif
-                @if (count($communityLinks) > 0)
-                    <div class="nav-dropdown">
-                        <button type="button" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
-                            Cộng đồng <span class="nav-caret" aria-hidden="true">▾</span>
-                        </button>
-                        <ul class="nav-dropdown-menu" role="menu">
-                            @foreach ($communityLinks as $link)
-                                <li role="none">
-                                    <a role="menuitem" href="{{ $link['url'] }}" target="_blank" rel="noopener">{{ $link['label'] }}</a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @else
-                    <button type="button" data-action="community">Cộng đồng</button>
-                @endif
+                <div class="nav-dropdown">
+                    <button type="button" class="nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+                        Cộng đồng <span class="nav-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <ul class="nav-dropdown-menu" role="menu">
+                        @foreach ($communityLinks as $link)
+                            <li role="none">
+                                <a role="menuitem" href="{{ $link['url'] }}" @if($link['url'] !== '#') target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
             </nav>
 
             <div class="nav-actions">
@@ -132,20 +135,16 @@
                 <a href="{{ route('login.page') }}">Đăng nhập</a>
                 <a href="{{ route('register.page') }}">Đăng ký</a>
             @endauth
-            @if (count($communityLinks) > 0)
-                <div class="mobile-nav-group">
-                    <button type="button" class="mobile-nav-group-toggle" aria-expanded="false">
-                        <span>Cộng đồng</span><span aria-hidden="true">▾</span>
-                    </button>
-                    <div class="mobile-nav-submenu" hidden>
-                        @foreach ($communityLinks as $link)
-                            <a href="{{ $link['url'] }}" target="_blank" rel="noopener">{{ $link['label'] }}</a>
-                        @endforeach
-                    </div>
+            <div class="mobile-nav-group">
+                <button type="button" class="mobile-nav-group-toggle" aria-expanded="false">
+                    <span>Cộng đồng</span><span aria-hidden="true">▾</span>
+                </button>
+                <div class="mobile-nav-submenu" hidden>
+                    @foreach ($communityLinks as $link)
+                        <a href="{{ $link['url'] }}" @if($link['url'] !== '#') target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a>
+                    @endforeach
                 </div>
-            @else
-                <button type="button" data-action="community">Cộng đồng</button>
-            @endif
+            </div>
             <button type="button" data-action="support">Hỗ trợ</button>
         </nav>
     </header>
