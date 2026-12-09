@@ -8,15 +8,16 @@
     .fp-wrap { width: 100%; max-width: 400px; }
     .fp-wrap--wide { max-width: 420px; }
     .fp-box {
-        background: #fff;
-        border-radius: 6px;
-        box-shadow: 0 2px 14px rgba(0, 0, 0, .14);
+        background: #fffdf8;
+        border: 1px solid rgba(213, 177, 108, .38);
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(6, 30, 27, .12);
         padding: 26px 28px 24px;
-        color: #333;
+        color: #1f2a24;
         text-align: left;
     }
     .fp-title {
-        font-size: 20px; font-weight: 500; color: #212121;
+        font-size: 20px; font-weight: 700; color: #0a2a26;
         margin: 2px 0 24px;
         text-align: center;
     }
@@ -99,24 +100,24 @@
     .fp-policy-item a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
     .fp-policy-item a:hover { text-decoration: underline; }
 
-    {{-- Nút cam full-width kiểu funtap --}}
+    {{-- Nút vàng cổ đồng bộ .button-gold trang chủ --}}
     .fp-btn {
         display: inline-flex; align-items: center; justify-content: center; width: 100%;
-        height: 42px; padding: 0 16px; margin-top: 4px;
-        background: #943018;
-        border: none; border-radius: 4px;
-        color: #fff !important; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+        height: 44px; padding: 0 16px; margin-top: 4px;
+        background: linear-gradient(180deg, #e5c687 0%, #c89d4e 100%);
+        border: 1px solid #b5893a; border-radius: 4px;
+        color: #061e1b !important; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
         font-family: inherit;
         text-decoration: none; cursor: pointer;
-        transition: background .15s;
+        transition: background .15s, filter .15s;
     }
-    .fp-btn:hover { background: var(--auth-accent-dark); }
+    .fp-btn:hover { background: linear-gradient(180deg, #efd59e 0%, #d5ad60 100%); }
     .fp-btn[disabled] { opacity: .6; cursor: not-allowed; pointer-events: none; }
-    .fp-btn.locked { background: #f0926c; cursor: not-allowed; pointer-events: none; } /* cam nhạt khi chưa đủ điều kiện (theo thiết kế) */
+    .fp-btn.locked { background: #dfd4b8; border-color: #cbbd99; color: #676d65 !important; cursor: not-allowed; pointer-events: none; }
     .fp-btn--dark {
-        background: #a9a5a2; /* nút "Đăng nhập ngay" màu xám (theo thiết kế) */
+        background: #0d3832; border-color: #0a2a26; color: #f4efe2 !important;
     }
-    .fp-btn--dark:hover { background: #8f8b88; }
+    .fp-btn--dark:hover { background: #144b43; }
     .fp-btn--ghost { background: transparent; color: var(--auth-accent-dark) !important; border: 1.5px solid var(--auth-accent-dark); }
     .fp-btn--ghost:hover { background: #fff6f2; opacity: 1; }
     .fp-actions { display: flex; gap: 10px; }

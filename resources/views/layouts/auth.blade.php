@@ -13,39 +13,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</title>
-    <link rel="shortcut icon" href="{{ asset('frontend/assets/images/avt.png') }}">
+    <link rel="shortcut icon" href="{{ asset('jx2-assets/images/logo.webp') }}">
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap&subset=vietnamese" rel="stylesheet">
     <style>
         :root {
-            --auth-accent: #f04406;       /* cam funtap (theo thiết kế) */
-            --auth-accent-dark: #d13a04;  /* đậm hơn cho hover */
+            --auth-accent: #10493e;       /* ngọc bích chủ đạo */
+            --auth-accent-dark: #0a2a26;  /* ngọc bích đậm */
+            --auth-gold: #d5b16c;         /* vàng cổ */
         }
         *, *::before, *::after { box-sizing: border-box; }
         html, body.auth-body {
             margin: 0; padding: 0;
-            background: #f0f0f0;
+            background: #f4f1e8;
             font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            color: #333;
+            color: #1f2a24;
         }
-        /* Hero cam trên cùng (theo thiết kế funtap): logo giữa, card đè lên hero */
+        /* Hero ngọc bích trên cùng đồng bộ trang chủ Tống Liêu Kỳ Truyện */
         .auth-header {
-            background: #943018;
+            background: radial-gradient(circle at 50% 25%, rgba(213, 177, 108, .14), transparent 60%),
+                        linear-gradient(160deg, #061e1b 0%, #0a2a26 60%, #103b35 100%);
+            border-bottom: 2px solid rgba(213, 177, 108, .35);
             height: 252px;
-            padding: 36px 16px 0;
+            padding: 32px 16px 0;
         }
         .auth-header__inner { max-width: 420px; margin: 0 auto; text-align: center; }
-        .auth-header__inner img { height: 76px; width: auto; max-width: 60%; display: inline-block; }
+        .auth-header__inner img { height: 84px; width: auto; max-width: 65%; display: inline-block; object-fit: contain; }
         .auth-page {
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 0 16px 40px;
-            margin-top: -110px; /* card nổi lên đè phần hero cam */
+            margin-top: -110px;
             min-height: calc(100vh - 180px);
         }
-        .auth-footer { margin-top: 22px; font-size: 12px; color: #999; text-align: center; }
-        .auth-footer a { color: var(--auth-accent); text-decoration: none; }
-        .auth-footer a:hover { text-decoration: underline; }
+        .auth-footer { margin-top: 22px; font-size: 13px; color: #5b6760; text-align: center; }
+        .auth-footer a { color: var(--auth-accent); font-weight: 500; text-decoration: none; }
+        .auth-footer a:hover { color: var(--auth-accent-dark); text-decoration: underline; }
         @media (max-width: 640px) {
             .auth-header { height: 200px; padding-top: 24px; }
             .auth-header__inner img { height: 60px; }
