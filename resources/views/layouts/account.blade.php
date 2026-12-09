@@ -48,10 +48,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Tài khoản') — {{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</title>
-    <link rel="shortcut icon" href="{{ $fe('images/avt.png') }}">
+    <link rel="shortcut icon" href="{{ asset('jx2-assets/images/logo.webp') }}">
     <link href="{{ asset_v('frontend/assets/css/account.css') }}" rel="stylesheet">
     <link href="{{ asset_v('frontend/assets/css/account-edit.css') }}" rel="stylesheet">
     <link href="{{ asset_v('frontend/assets/css/bottom-nav.css') }}" rel="stylesheet">
+    <style>
+        html, body.acc-body { background: #f4f1e8; }
+        .acc-app__brand { background: #061e1b; border-bottom: 1px solid rgba(213, 177, 108, .28); }
+        .acc-app__brand img { height: 42px; width: auto; object-fit: contain; }
+        .acc-app__brand span { color: #f0d79e; }
+        .acc-app__topbar {
+            background: linear-gradient(90deg, #061e1b 0%, #0a2a26 60%, #103b35 100%);
+            border-bottom: 2px solid rgba(213, 177, 108, .35);
+        }
+        .acc-nav__item.active { background: #f5efe0; color: #0a2a26; }
+        .acc-nav__item.active::before { background: #d5b16c; }
+        .acc-nav__item.active .acc-nav__icon { color: #10493e; }
+    </style>
     @stack('styles')
 </head>
 <body class="acc-body">
@@ -63,7 +76,7 @@
 
         {{-- Brand / back to game --}}
         <a href="{{ url('/') }}" class="acc-app__brand">
-            <img src="{{ $fe('images/avt.png') }}" alt="Logo">
+            <img src="{{ asset('jx2-assets/images/logo.webp') }}" alt="Logo">
             <span>{{ \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') }}</span>
         </a>
 
