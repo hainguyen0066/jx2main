@@ -77,6 +77,8 @@ html {scroll-padding-top:88px}
 .mobile-nav-submenu a:last-child {border-bottom:0}
 .footer-legal {border-top:1px solid rgba(213,177,108,.18);padding:22px 0;display:grid;grid-template-columns:1fr 1.3fr;gap:24px;font-size:12px;line-height:1.75;color:#b4c1ad}
 .footer-specs {display:flex;flex-direction:column;gap:4px}
+.footer-age-wrap {margin-bottom:8px}
+.footer-age-badge {height:44px;width:auto;display:block;object-fit:contain;border-radius:4px}
 .footer-specs span {color:#8fa38e}
 .footer-specs strong {color:#e6dcc5;font-weight:600}
 .footer-license p {margin:0 0 4px}

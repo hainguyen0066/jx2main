@@ -173,6 +173,9 @@
         </div>
         <div class="container footer-legal">
             <div class="footer-specs">
+                <div class="footer-age-wrap">
+                    <img class="footer-age-badge" src="{{ asset('jx2-assets/images/label18.png') }}" alt="18+ Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe">
+                </div>
                 <div><span>Tên sản phẩm:</span> <strong>{{ $siteName }}</strong></div>
                 <div><span>Thiết bị tương thích:</span> Điện thoại thông minh, máy tính bảng và PC</div>
                 <div><span>Cấu hình:</span> Android 5.1, RAM 4GB trở lên · iOS 9.0, iPhone 6 trở lên</div>
