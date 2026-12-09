@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
             height: 100%;
-            background: #0e0504;
+            background: #061e1b;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -20,7 +20,7 @@
             width: 100%;
         }
         .wrap img {
-            max-width: 100%;
+            max-width: min(720px, 100%);
             border-radius: 8px;
             display: block;
             margin: 0 auto;
@@ -39,7 +39,7 @@
         @php
             $raw = \App\Models\Setting::get('maintenance_image', '');
             if ($raw === '') {
-                $imgSrc = asset('frontend/assets/images/baotri.jpg');
+                $imgSrc = asset('jx2-assets/images/landscape.webp');
             } elseif (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
                 $imgSrc = $raw;
             } else {

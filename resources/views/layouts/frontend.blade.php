@@ -23,7 +23,7 @@
         <meta property="og:image" content="@yield('meta_image')">
     @endif
     <meta property="og:title" content="@yield('title', \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))">
-    <link rel="shortcut icon" id="favicon" href="{{ asset('frontend/assets/images/avt.png') }}">
+    <link rel="shortcut icon" id="favicon" href="{{ asset('jx2-assets/images/logo.webp') }}">
     <title>@yield('title', \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))</title>
 
     <!-- Framework core CSS -->

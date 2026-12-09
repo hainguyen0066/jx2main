@@ -11,7 +11,7 @@
 <footer class="footer">
     <div class="footer-inner">
         <div class="product-info">
-            <img class="product-icon" src="{{ asset('frontend/assets/images/avt.png') }}" alt="">
+            <img class="product-icon" src="{{ asset('jx2-assets/images/logo.webp') }}" alt="">
             <div class="product-table">
                 <span class="info-label">Tên sản phẩm:</span>
                 <span class="info-value">Tống Liêu Kỳ Truyện</span>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="partners-row">
-            <img class="partner-logo" src="{{ asset('frontend/assets/images/logo.png') }}" alt="">
+            <img class="partner-logo" src="{{ asset('jx2-assets/images/logo.webp') }}" alt="">
         </div>
 
         <div class="legal-block">

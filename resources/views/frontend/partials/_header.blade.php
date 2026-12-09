@@ -105,7 +105,7 @@
 
 {{-- Menu ngang trên cùng (PC) --}}
 <div class="menutop pc">
-    <div class="logo"><a href="{{ url('/') }}"><img src="{{ $fe('images/avt.png') }}"></a></div>
+    <div class="logo"><a href="{{ url('/') }}"><img src="{{ asset('jx2-assets/images/logo.webp') }}"></a></div>
     <div class="menu-bg">
         <ul>
             <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a href="{{ url('/') }}">
@@ -142,7 +142,7 @@
     </div>
 	<!--
     <div class="logo-cty">
-        <img src="{{ $fe('images/logo.png') }}">
+        <img src="{{ asset('jx2-assets/images/logo.webp') }}">
     </div>
 	-->
 </div>
