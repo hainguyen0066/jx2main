@@ -105,12 +105,12 @@
 
             <div class="nav-actions">
                 @auth
-                    <a class="icon-button account-button" href="{{ route('account.index') }}" aria-label="Tài khoản ({{ auth()->user()->username ?? auth()->user()->name }})" title="Tài khoản: {{ auth()->user()->username ?? auth()->user()->name }}">
-                        <span data-icon="user"></span>
+                    <a class="button button-outline nav-account-btn" href="{{ route('account.index') }}" aria-label="Tài khoản ({{ auth()->user()->username ?? auth()->user()->name }})" title="Tài khoản: {{ auth()->user()->username ?? auth()->user()->name }}">
+                        <span data-icon="user"></span><span class="nav-account-label">{{ auth()->user()->username ?? auth()->user()->name }}</span>
                     </a>
                 @else
-                    <a class="icon-button account-button" href="{{ route('login.page') }}" aria-label="Đăng nhập" title="Đăng nhập">
-                        <span data-icon="user"></span>
+                    <a class="button button-outline nav-account-btn" href="{{ route('login.page') }}" aria-label="Đăng nhập" title="Đăng nhập">
+                        <span data-icon="user"></span><span class="nav-account-label">Đăng nhập</span>
                     </a>
                 @endauth
                 <button type="button" class="button button-gold nav-download" data-action="download">
