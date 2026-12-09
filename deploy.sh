@@ -4,6 +4,8 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
 
+git config core.filemode false
+
 echo "==> [1/5] Pulling latest code from origin/main..."
 git pull --ff-only origin main
 
@@ -22,6 +24,6 @@ php artisan queue:restart || true
 
 echo "==> [5/5] Fixing storage & cache permissions..."
 chown -R www:www storage bootstrap/cache 2>/dev/null || true
-chmod -R 775 storage bootstrap/cache
+find storage bootstrap/cache -type d -exec chmod 775 {} +
 
 echo "==> Deploy jx2main completed!"
