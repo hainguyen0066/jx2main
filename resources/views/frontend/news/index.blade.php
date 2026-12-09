@@ -86,3 +86,19 @@
         @endif
     </section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var search = document.getElementById('news-search');
+    if (search && search.form) {
+        var initialQ = search.value;
+        search.addEventListener('search', function () {
+            if (search.value === '' && initialQ !== '') {
+                search.form.submit();
+            }
+        });
+    }
+});
+</script>
+@endpush

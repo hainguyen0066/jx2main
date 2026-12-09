@@ -41,9 +41,17 @@
 
 /* Tabs and links */
 .section-tabs {gap:26px;flex-wrap:wrap}
-.section-tabs button {font-size:16px;font-weight:600;color:#405b4c;min-height:44px;padding:10px 0 12px}
-.section-tabs button.active {color:#082c22;font-weight:700}
-.section-tabs button.active:after {height:3px;background:#966720}
+.section-tabs button,.section-tabs a {position:relative;display:inline-flex;align-items:center;font-size:16px;font-weight:600;color:#405b4c;min-height:44px;padding:10px 0 12px;background:transparent}
+.section-tabs button:after,.section-tabs a:after {content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold-dark);transition:width .2s}
+.section-tabs button.active,.section-tabs a.active {color:#082c22;font-weight:700}
+.section-tabs button.active:after,.section-tabs a.active:after {width:100%;height:3px;background:#966720}
+.section-tabs button:hover,.section-tabs a:hover {color:#082c22}
+
+/* Pagination */
+.pagination {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.pagination a {display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 12px;border:1px solid #c5ceb4;border-radius:6px;font-size:14px;font-weight:600;color:#173e2e;background:#f7f5eb;transition:background .15s,border-color .15s,color .15s}
+.pagination a[href]:hover {background:#e8ebd9;border-color:#966720;color:#082c22}
+.pagination a.active {background:#0a3026;border-color:#0a3026;color:#fff2c9}
 .news-list-more {font-size:14px;font-weight:700;letter-spacing:.025em;min-height:48px}
 .feature-read {font-size:14px;font-weight:700;letter-spacing:.025em;color:#fff0bd}
 .light-tag,.article-tag {font-size:12px;letter-spacing:.05em;font-weight:600;color:#fff4d5;background:rgba(5,34,27,.88)}
@@ -184,7 +192,7 @@ button:disabled {opacity:1;box-shadow:none;background:#d7d5b8;color:#43533d}
   .section-heading .section-aside {font-size:14px}
   .section-topline {flex-wrap:wrap;gap:12px}
   .section-tabs,.news-controls .section-tabs {gap:18px}
-  .section-tabs button {font-size:15px}
+  .section-tabs button,.section-tabs a {font-size:15px}
   .section-topline>.inline-link,.related-section .section-heading>.inline-link {font-size:14px;gap:10px;min-height:40px}
   .related-section .section-heading {flex-wrap:wrap}
   .feature-news {min-height:385px}
@@ -261,5 +269,5 @@ button:disabled {opacity:1;box-shadow:none;background:#d7d5b8;color:#43533d}
   .hero-rail-item p {font-size:10px}
   .quick-access strong {font-size:16px}
   .section-tabs,.news-controls .section-tabs {gap:15px}
-  .section-tabs button {font-size:14px}
+  .section-tabs button,.section-tabs a {font-size:14px}
 }

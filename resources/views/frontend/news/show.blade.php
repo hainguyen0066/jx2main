@@ -58,8 +58,10 @@
                         </figure>
                     @endif
 
-                    <div class="ck-content post-content">
-                        {!! $post->content !!}
+                    <div class="tintuc">
+                        <div class="ck-content post-content">
+                            {!! \App\Models\Post::parseMediaEmbeds($post->content) !!}
+                        </div>
                     </div>
 
                     <div class="article-end">
