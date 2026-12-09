@@ -65,10 +65,11 @@ return [
         'verify_ssl' => env('VNPTPAY_VERIFY_SSL', true),
     ],
 
-    // API tài khoản game (Tình Trong Thiên Hạ v2) — tạo tài khoản, nạp KNB, đổi mật khẩu.
-    // Chữ ký md5 tính ở phía server; KHÔNG bao giờ đưa key xuống trình duyệt.
+    // API tài khoản game (JX2) — tạo tài khoản, nạp KNB, đổi mật khẩu.
+    // Đặt GAME_API_ENABLED=true khi kết nối máy chủ game thật; mặc định false khi test web.
     'game_api' => [
-        'base_url' => env('GAME_API_BASE_URL', 'http://api.tinhtrongthienha.vn/v2'),
+        'enabled' => filter_var(env('GAME_API_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'base_url' => env('GAME_API_BASE_URL', ''),
         'key' => env('GAME_API_KEY', ''),
         'timeout' => 10,
     ],

@@ -181,7 +181,7 @@ class RegisterController extends Controller
 
         // 2. Game xong mới ghi user xuống web.
         try {
-            $user = \Illuminate\Support\Facades\DB::transaction(function () use ($pending) {
+            $user = \Illuminate\Support\Facades\DB::transaction(function () use ($pending, $gameApi) {
                 $user = User::query()->create([
                     'name'           => $pending['fullname'],
                     'username'       => $pending['username'],
@@ -191,7 +191,9 @@ class RegisterController extends Controller
                     'password'       => \Illuminate\Support\Facades\Hash::make($pending['password']),
                     'plain_password' => $pending['password'],
                 ]);
-                $user->forceFill(['game_synced_at' => now()])->save();
+                if ($gameApi->isEnabled()) {
+                    $user->forceFill(['game_synced_at' => now()])->save();
+                }
 
                 // OTP đã dùng xong, xoá để không tái sử dụng.
                 PhoneVerification::query()->where('phone', $pending['phone'])->delete();

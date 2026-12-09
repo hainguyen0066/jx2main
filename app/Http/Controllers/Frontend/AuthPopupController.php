@@ -314,7 +314,7 @@ class AuthPopupController extends Controller
             }
 
             // 2. Tạo web account + xoá OTP
-            $user = DB::transaction(function () use ($validated) {
+            $user = DB::transaction(function () use ($validated, $gameApi) {
                 $user = User::query()->create([
                     'name'     => $validated['fullname'],
                     'username' => $validated['username'],
@@ -327,8 +327,10 @@ class AuthPopupController extends Controller
                     'plain_password' => $validated['password'],
                 ]);
 
-                // register.php đã OK ở bước 1 → chắc chắn có tài khoản game.
-                $user->forceFill(['game_synced_at' => now()])->save();
+                // Chỉ đánh dấu đã đồng bộ game khi GAME_API_ENABLED=true.
+                if ($gameApi->isEnabled()) {
+                    $user->forceFill(['game_synced_at' => now()])->save();
+                }
 
                 // OTP đã dùng xong, xoá để không tái sử dụng.
                 PhoneVerification::query()->where('phone', $validated['phone'])->delete();

@@ -13,13 +13,20 @@ use Illuminate\Support\Facades\Log;
  */
 class GameApiService
 {
+    private bool $enabled;
     private string $baseUrl;
     private string $key;
 
     public function __construct()
     {
-        $this->baseUrl = rtrim((string) config('services.game_api.base_url', 'http://api.tinhtrongthienha.vn/v2'), '/');
+        $this->enabled = (bool) config('services.game_api.enabled', false);
+        $this->baseUrl = rtrim((string) config('services.game_api.base_url', ''), '/');
         $this->key = (string) config('services.game_api.key', '');
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
     }
 
     /**
@@ -33,6 +40,10 @@ class GameApiService
      */
     public function createAccount(string $username, string $password): array
     {
+        if (! $this->enabled) {
+            return ['ok' => true, 'message' => '', 'code' => 'DISABLED', 'exists' => false];
+        }
+
         return $this->call(
             'register.php',
             ['tk' => $username, 'mk' => $password, 'sign' => md5($this->key . $username)],
@@ -52,6 +63,10 @@ class GameApiService
      */
     public function changePassword(string $username, string $newPassword): array
     {
+        if (! $this->enabled) {
+            return ['ok' => true, 'message' => '', 'code' => 'DISABLED', 'exists' => false];
+        }
+
         return $this->call(
             'changepass1.php',
             ['tk' => $username, 'mk' => $newPassword, 'sign' => md5($this->key . $username . $newPassword)],
@@ -72,6 +87,10 @@ class GameApiService
      */
     public function checkExists(string $username): array
     {
+        if (! $this->enabled) {
+            return ['ok' => true, 'exists' => false, 'message' => '', 'code' => 'DISABLED'];
+        }
+
         $r = $this->call(
             'checkuser.php',
             ['tk' => $username, 'sign' => md5($this->key . $username)],
@@ -104,6 +123,10 @@ class GameApiService
      */
     public function rechargeKnb(string $username, int $knb, string $txnid): array
     {
+        if (! $this->enabled) {
+            return ['ok' => false, 'message' => 'API máy chủ game chưa được bật.', 'code' => 'DISABLED', 'exists' => false, 'duplicate' => false];
+        }
+
         $r = $this->call(
             'recharge.php',
             ['tk' => $username, 'knb' => $knb, 'txnid' => $txnid, 'sign' => md5($this->key . $username . $knb . $txnid)],
