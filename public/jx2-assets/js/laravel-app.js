@@ -220,6 +220,42 @@
     }
   });
 
+  // Home news banner slider
+  const newsSlider = $('#home-news-slider');
+  if (newsSlider) {
+    const slides = $$('.news-slide', newsSlider);
+    const dots = $$('.news-slider-dot', newsSlider);
+    let currentSlide = 0;
+    let timer = null;
+
+    function goSlide(idx) {
+      if (!slides.length) return;
+      currentSlide = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === currentSlide));
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === currentSlide));
+    }
+
+    function startAuto() {
+      if (slides.length <= 1) return;
+      stopAuto();
+      timer = setInterval(() => goSlide(currentSlide + 1), 4500);
+    }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    $('.news-slider-btn.prev', newsSlider)?.addEventListener('click', () => { goSlide(currentSlide - 1); startAuto(); });
+    $('.news-slider-btn.next', newsSlider)?.addEventListener('click', () => { goSlide(currentSlide + 1); startAuto(); });
+    dots.forEach(d => d.addEventListener('click', () => { goSlide(Number(d.dataset.slideTo || 0)); startAuto(); }));
+    newsSlider.addEventListener('mouseenter', stopAuto);
+    newsSlider.addEventListener('mouseleave', startAuto);
+    startAuto();
+  }
+
   // Home news category tabs (SSR panels)
   const homeTabs = $$('#home-news-tabs button');
   if (homeTabs.length) {

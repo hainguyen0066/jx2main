@@ -107,37 +107,53 @@
             </div>
 
             @php
-                $renderPanel = function ($posts, $catSlug, $isHidden) use ($jxImg) {
-                    $feature = $posts->first();
-                    $rest = $posts->slice(1, 4);
+                $renderPanel = function ($posts, $catSlug, $isHidden) {
+                    $items = $posts->take(5);
                     $moreUrl = $catSlug === 'all' ? route('news.index') : route('news.index', ['danh-muc' => $catSlug]);
-                    return compact('feature', 'rest', 'moreUrl', 'catSlug', 'isHidden');
+                    return compact('items', 'moreUrl', 'catSlug', 'isHidden');
                 };
                 $panels = collect([$renderPanel($allPosts, 'all', false)])
                     ->merge($newsTabs->map(fn ($tab) => $renderPanel($tab->posts, $tab->slug, true)));
+
+                $slides = ($newsBanners ?? collect())->isNotEmpty()
+                    ? $newsBanners->map(fn ($b) => ['img' => $b->image_url, 'url' => $b->url, 'title' => $b->title ?: 'Tống Liêu Kỳ Truyện'])
+                    : collect([
+                        ['img' => $jxImg('hero.webp'), 'url' => route('news.index'), 'title' => 'Tái ngộ giang hồ — Tống Liêu Kỳ Truyện'],
+                        ['img' => $jxImg('siege.webp'), 'url' => route('news.index', ['danh-muc' => 'su-kien']), 'title' => 'Hào khí Tống Liêu — Hội quân dưới một màu cờ'],
+                        ['img' => $jxImg('duel.webp'), 'url' => route('news.index', ['danh-muc' => 'tinh-nang']), 'title' => 'Kiếm ý giang hồ — Khám phá 7 môn phái'],
+                    ]);
             @endphp
 
-            @foreach ($panels as $panel)
-                <div class="home-news home-news-panel" data-category="{{ $panel['catSlug'] }}" @if($panel['isHidden']) hidden @endif>
-                    @if ($panel['feature'])
-                        @php
-                            $feat = $panel['feature'];
-                            $featImg = $feat->thumbnail_url ?: $jxImg('hero.webp');
-                            $featCat = $feat->categories->first()?->name ?? 'Tin tức';
-                            $featExcerpt = $feat->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $feat->content), 140);
-                        @endphp
-                        <a class="feature-news" href="{{ route('news.show', $feat->slug) }}">
-                            <img src="{{ $featImg }}" width="1200" height="675" alt="{{ $feat->title }}" loading="lazy">
-                            <div class="feature-news-shade"></div>
-                            <div class="feature-news-content">
-                                <span class="light-tag">{{ $featCat }}</span>
-                                <h3>{{ $feat->title }}</h3>
-                                <p>{{ $featExcerpt }}</p>
-                                <span class="feature-read">Khám phá câu chuyện <span data-icon="arrow"></span></span>
+            <div class="home-news home-news-with-slider">
+                <div class="news-slider" id="home-news-slider" aria-roledescription="carousel" aria-label="Banner tin tức">
+                    <div class="news-slider-track">
+                        @foreach ($slides as $idx => $s)
+                            <div class="news-slide {{ $idx === 0 ? 'is-active' : '' }}" data-slide-index="{{ $idx }}">
+                                @if (!empty($s['url']))
+                                    <a href="{{ $s['url'] }}" @if(str_starts_with($s['url'], 'http') && !str_contains($s['url'], request()->getHost())) target="_blank" rel="noopener" @endif>
+                                        <img src="{{ $s['img'] }}" alt="{{ $s['title'] }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
+                                    </a>
+                                @else
+                                    <img src="{{ $s['img'] }}" alt="{{ $s['title'] }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
+                                @endif
                             </div>
-                        </a>
-                        <div class="news-list">
-                            @foreach ($panel['rest'] as $idx => $post)
+                        @endforeach
+                    </div>
+                    @if ($slides->count() > 1)
+                        <button type="button" class="news-slider-btn prev" aria-label="Banner trước"><span data-icon="chevron"></span></button>
+                        <button type="button" class="news-slider-btn next" aria-label="Banner tiếp theo"><span data-icon="chevron"></span></button>
+                        <div class="news-slider-dots" role="tablist" aria-label="Chọn banner">
+                            @foreach ($slides as $idx => $s)
+                                <button type="button" class="news-slider-dot {{ $idx === 0 ? 'is-active' : '' }}" data-slide-to="{{ $idx }}" aria-label="Banner {{ $idx + 1 }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="home-news-panels">
+                    @foreach ($panels as $panel)
+                        <div class="news-list home-news-panel" data-category="{{ $panel['catSlug'] }}" @if($panel['isHidden']) hidden @endif>
+                            @forelse ($panel['items'] as $post)
                                 @php $postCat = $post->categories->first()?->name ?? 'Tin tức'; @endphp
                                 <a class="news-list-item" href="{{ route('news.show', $post->slug) }}">
                                     <span class="news-index">{{ str_pad((string) ($loop->iteration), 2, '0', STR_PAD_LEFT) }}</span>
@@ -147,18 +163,18 @@
                                     </div>
                                     <span data-icon="arrow"></span>
                                 </a>
-                            @endforeach
+                            @empty
+                                <div class="empty-state">
+                                    <span data-icon="book"></span>
+                                    <h3>Chưa có bài viết</h3>
+                                    <p>Các tin tức và sự kiện mới nhất sẽ sớm được cập nhật.</p>
+                                </div>
+                            @endforelse
                             <a class="news-list-more" href="{{ $panel['moreUrl'] }}">Xem tất cả bài viết <span data-icon="arrow"></span></a>
                         </div>
-                    @else
-                        <div class="empty-state" style="grid-column:1/-1;">
-                            <span data-icon="book"></span>
-                            <h3>Chưa có bài viết</h3>
-                            <p>Các tin tức và sự kiện mới nhất sẽ sớm được cập nhật.</p>
-                        </div>
-                    @endif
+                    @endforeach
                 </div>
-            @endforeach
+            </div>
         </section>
     </div>
 
