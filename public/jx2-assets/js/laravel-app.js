@@ -164,7 +164,9 @@
   modal.addEventListener('click', e => {
     if (e.target === modal || e.target.closest('.dialog-close,.dialog-dismiss')) closeDialog();
   });
+  modal.addEventListener('close', () => document.body.classList.remove('modal-open'));
   modal.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); });
+  window.addEventListener('pageshow', () => document.body.classList.remove('modal-open'));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (b) {
