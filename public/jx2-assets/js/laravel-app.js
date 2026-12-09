@@ -48,6 +48,7 @@
       mobileNav.hidden = expanded;
     });
     mobileNav.addEventListener('click', (e) => {
+      if (e.target.closest('.mobile-nav-group-toggle')) return;
       if (e.target.closest('a,button')) {
         mobileToggle.setAttribute('aria-expanded', 'false');
         mobileToggle.setAttribute('aria-label', 'Mở menu');
@@ -65,6 +66,34 @@
       }
     });
   }
+
+  // Desktop & mobile community dropdown toggles
+  $$('.nav-dropdown').forEach(dd => {
+    const toggle = $('.nav-dropdown-toggle', dd);
+    if (!toggle) return;
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = dd.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-dropdown')) {
+      $$('.nav-dropdown.is-open').forEach(dd => {
+        dd.classList.remove('is-open');
+        $('.nav-dropdown-toggle', dd)?.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
+  $$('.mobile-nav-group-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sub = btn.nextElementSibling;
+      if (!sub) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+      sub.hidden = expanded;
+    });
+  });
 
   const backTop = $('#back-to-top');
   function onScroll() {
