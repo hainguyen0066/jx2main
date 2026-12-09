@@ -96,11 +96,27 @@
   });
 
   const backTop = $('#back-to-top');
+  const navHome = $('.desktop-nav a[data-nav="home"]');
+  const navSects = $('.desktop-nav a[data-nav="sects"]');
+  const sectsSection = $('#mon-phai');
+
+  function syncHomeNavActive() {
+    if (!navHome || !navSects || !sectsSection) return;
+    const rect = sectsSection.getBoundingClientRect();
+    const inSects = location.hash === '#mon-phai'
+      ? rect.bottom > 100 && rect.top < window.innerHeight * 0.65
+      : rect.top <= 120 && rect.bottom > 120;
+    navHome.classList.toggle('active', !inSects);
+    navSects.classList.toggle('active', inSects);
+  }
+
   function onScroll() {
     if (header) header.classList.toggle('scrolled', window.scrollY > 30);
     if (backTop) backTop.classList.toggle('visible', window.scrollY > 600);
+    syncHomeNavActive();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('hashchange', syncHomeNavActive);
   onScroll();
   backTop?.addEventListener('click', () => window.scrollTo({
     top: 0,

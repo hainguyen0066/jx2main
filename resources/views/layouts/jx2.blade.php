@@ -76,9 +76,9 @@
             </a>
 
             <nav class="desktop-nav" aria-label="Điều hướng chính">
-                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Trang chủ</a>
+                <a href="{{ route('home') }}" data-nav="home" class="{{ request()->routeIs('home') ? 'active' : '' }}">Trang chủ</a>
                 <a href="{{ route('news.index') }}" class="{{ request()->routeIs('news.*') ? 'active' : '' }}">Tin tức</a>
-                <a href="{{ route('home') }}#mon-phai">Môn phái</a>
+                <a href="{{ route('home') }}#mon-phai" data-nav="sects">Môn phái</a>
                 @if ($depositEnabled)
                     <a href="{{ route('deposit.create') }}" class="{{ request()->routeIs('deposit.*') ? 'active' : '' }}">Nạp thẻ</a>
                 @endif

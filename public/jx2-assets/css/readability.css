@@ -55,6 +55,7 @@
 .news-list-more {font-size:14px;font-weight:700;letter-spacing:.025em;min-height:48px}
 .feature-read {font-size:14px;font-weight:700;letter-spacing:.025em;color:#fff0bd}
 .light-tag,.article-tag {font-size:12px;letter-spacing:.05em;font-weight:600;color:#fff4d5;background:rgba(5,34,27,.88)}
+html {scroll-padding-top:88px}
 .sect-tab {font-size:15px;font-weight:600;color:#d5e3cf;line-height:1.5;padding-bottom:16px}
 .sect-tab.active,.sect-tab:hover {color:#fff1ba}
 .sect-tab.active::before {content:'';position:absolute;bottom:0;left:calc(50% - 3px);width:6px;height:6px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 8px rgba(213,177,108,.6)}
