@@ -1,289 +1,232 @@
 {{--
-    Trang chủ. Nhận từ HomeController:
+    Trang chủ Tống Liêu Kỳ Truyện. Nhận từ HomeController:
       $newsTabs : Collection Category (kèm posts mới nhất) cho khối tab tin tức
-      $sliders  : Collection Slider zone home_hero cho khối "tính năng đặc sắc"
+      $sliders  : Collection Slider zone home_hero
+      $newsBanners : Collection Slider zone home_news
 --}}
-@extends('layouts.frontend')
+@extends('layouts.jx2', ['jx2Page' => 'home'])
 
 @section('content')
     @php
-        $fe = fn (string $path) => asset('frontend/assets/' . $path);
+        $jxImg = fn (string $path) => asset('jx2-assets/images/' . $path);
         $depositEnabled = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'deposit_enabled')->value('value') === '1';
 
-        // Link tải game cấu hình trong admin (Cấu hình hệ thống > Chung > Link tải game).
-        // Chưa cấu hình => href javascript:void(0) + class btn-updating => popup "Đang cập nhật".
-        $dlAppstore = trim((string) \App\Models\Setting::get('download_appstore', ''));
-        $dlGgplay   = trim((string) \App\Models\Setting::get('download_ggplay', ''));
-        $dlApk      = trim((string) \App\Models\Setting::get('download_apk', ''));
-        $dlGialap   = trim((string) \App\Models\Setting::get('download_emulator', ''));
+        $allPosts = $newsTabs->flatMap(fn ($cat) => $cat->posts)
+            ->unique('id')
+            ->sortByDesc(fn ($p) => ($p->is_pinned ? '1' : '0') . ($p->published_at?->format('YmdHis') ?? '00000000000000'))
+            ->values();
     @endphp
-	<!--
-    <div class="figuretop"><img src="{{ $fe('images/mainfigure.png') }}" alt=""></div>
-	-->
 
-	 <div class="figuretop home-hero-media" data-home-hero>
-        <img class="home-hero-fallback" src="{{ $fe('images/mainfigure.png') }}" alt="">
-        <img class="home-hero-webview-img" src="{{ asset_v('frontend/assets/images/hero-webview.jpg') }}" alt="">
-        <video class="home-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true">
-            <source data-src="{{ asset_v('frontend/assets/video/video_home.mp4') }}" data-mobile-src="{{ asset_v('frontend/assets/video/video_home_mobile.mp4') }}" type="video/mp4">
-            <source data-src="{{ asset_v('frontend/assets/video/video_home.webm') }}" type="video/webm">
-        </video>
-    </div>	
-		
-    <div class="slogan home-hero-slogan"><img src="{{ asset_v('frontend/assets/images/slogan.png') }}" alt=""></div>
-
-    {{-- Cụm nút Đăng ký / Nạp thẻ / tải game --}}
-    <div class="main-menu">
-        <div class="menu-bg">
-            <div class="layout-flex">
-                <div class="menu--dky cpointer pc">
-                    <a href="{{ auth()->guest() ? route('login.page') : route('account.index') }}"><img src="{{ $fe('images/menutop-dk.png') }}"></a>
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" role="img" aria-label="Kiếm khách đứng trước núi non và thành cổ trong làn sương xanh ngọc"></div>
+        <div class="container hero-inner">
+            <div class="hero-content">
+                <div class="hero-kicker">GIANG HỒ MỘT THUỞ</div>
+                <img class="hero-logo" src="{{ $jxImg('logo.webp') }}" alt="Tống Liêu Kỳ Truyện — LohiGame" width="1536" height="1024" fetchpriority="high">
+                <h1 id="hero-title">Tái ngộ giang hồ</h1>
+                <p class="hero-copy">Một lời hẹn giữa chốn võ lâm.<br>Cùng bằng hữu viết tiếp câu chuyện năm xưa.</p>
+                <div class="hero-actions">
+                    <button type="button" class="button button-gold" data-action="download">
+                        <span data-icon="download"></span>Tải game
+                    </button>
+                    <a class="button button-outline" href="#kham-pha">
+                        Khám phá<span data-icon="arrow"></span>
+                    </a>
                 </div>
-                <div class="menu--napthe cpointer pc">
-                    @if ($depositEnabled)
-                    <a href="{{ route('deposit.create') }}"><img src="{{ $fe('images/menutop-napthe.png') }}"></a>
+                <a href="#kham-pha" class="hero-scroll"><span class="scroll-line"></span>CUỘN ĐỂ KHÁM PHÁ</a>
+            </div>
+        </div>
+        <div class="hero-caption"><span>SƠN THỦY HỮU TÌNH</span><strong>Tri kỷ giữa võ lâm</strong></div>
+        <div class="hero-corner-label" aria-hidden="true">LOHIGAME / TỐNG LIÊU KỲ TRUYỆN</div>
+        <div class="hero-rail">
+            <div class="container">
+                <div class="hero-rail-inner">
+                    <div class="hero-rail-item"><span>01</span><p>Phong vị kiếm hiệp</p></div>
+                    <div class="hero-rail-item"><span>02</span><p>Tình nghĩa bằng hữu</p></div>
+                    <div class="hero-rail-item"><span>03</span><p>Hào khí Tống Liêu</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="paper-section">
+        <div class="container quick-access-wrap" id="kham-pha">
+            <div class="quick-access">
+                <button type="button" data-action="download">
+                    <span data-icon="download"></span>
+                    <span><strong>Tải game</strong><small>Hẹn ngày hội ngộ</small></span>
+                </button>
+                @auth
+                    <a href="{{ route('account.index') }}">
+                        <span data-icon="user"></span>
+                        <span><strong>Tài khoản</strong><small>{{ auth()->user()->username ?? auth()->user()->name }}</small></span>
+                    </a>
+                @else
+                    <a href="{{ route('register.page') }}">
+                        <span data-icon="user"></span>
+                        <span><strong>Đăng ký</strong><small>Khởi đầu hành trình</small></span>
+                    </a>
+                @endauth
+                @if ($depositEnabled)
+                    <a href="{{ route('deposit.create') }}">
+                        <span data-icon="wallet"></span>
+                        <span><strong>Nạp thẻ</strong><small>Trung tâm giao dịch</small></span>
+                    </a>
+                @else
+                    <a href="{{ route('login.page') }}">
+                        <span data-icon="wallet"></span>
+                        <span><strong>Đăng nhập</strong><small>Quản lý tài khoản</small></span>
+                    </a>
+                @endif
+                <button type="button" data-action="support">
+                    <span data-icon="help"></span>
+                    <span><strong>Hỗ trợ</strong><small>Đồng hành cùng bạn</small></span>
+                </button>
+            </div>
+        </div>
+
+        <section class="news-section container reveal" aria-labelledby="news-title">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">TIN TỨC &amp; SỰ KIỆN</span>
+                    <h2 id="news-title">Chuyện chốn <em>giang hồ</em></h2>
+                </div>
+                <div class="section-aside">
+                    <p>Theo dấu những câu chuyện, những cuộc hội ngộ và phong vị võ lâm.</p>
+                </div>
+            </div>
+
+            <div class="section-topline">
+                <div class="section-tabs" id="home-news-tabs" aria-label="Lọc tin trang chủ">
+                    <button type="button" data-category="all" class="active" aria-pressed="true">Tất cả</button>
+                    @foreach ($newsTabs as $tab)
+                        <button type="button" data-category="{{ $tab->slug }}" aria-pressed="false">{{ $tab->name }}</button>
+                    @endforeach
+                </div>
+                <a href="{{ route('news.index') }}" class="inline-link">Tất cả tin tức <span data-icon="arrow"></span></a>
+            </div>
+
+            @php
+                $renderPanel = function ($posts, $catSlug, $isHidden) use ($jxImg) {
+                    $feature = $posts->first();
+                    $rest = $posts->slice(1, 4);
+                    $moreUrl = $catSlug === 'all' ? route('news.index') : route('news.index', ['danh-muc' => $catSlug]);
+                    return compact('feature', 'rest', 'moreUrl', 'catSlug', 'isHidden');
+                };
+                $panels = collect([$renderPanel($allPosts, 'all', false)])
+                    ->merge($newsTabs->map(fn ($tab) => $renderPanel($tab->posts, $tab->slug, true)));
+            @endphp
+
+            @foreach ($panels as $panel)
+                <div class="home-news home-news-panel" data-category="{{ $panel['catSlug'] }}" @if($panel['isHidden']) hidden @endif>
+                    @if ($panel['feature'])
+                        @php
+                            $feat = $panel['feature'];
+                            $featImg = $feat->thumbnail_url ?: $jxImg('hero.webp');
+                            $featCat = $feat->categories->first()?->name ?? 'Tin tức';
+                            $featExcerpt = $feat->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $feat->content), 140);
+                        @endphp
+                        <a class="feature-news" href="{{ route('news.show', $feat->slug) }}">
+                            <img src="{{ $featImg }}" width="1200" height="675" alt="{{ $feat->title }}" loading="lazy">
+                            <div class="feature-news-shade"></div>
+                            <div class="feature-news-content">
+                                <span class="light-tag">{{ $featCat }}</span>
+                                <h3>{{ $feat->title }}</h3>
+                                <p>{{ $featExcerpt }}</p>
+                                <span class="feature-read">Khám phá câu chuyện <span data-icon="arrow"></span></span>
+                            </div>
+                        </a>
+                        <div class="news-list">
+                            @foreach ($panel['rest'] as $idx => $post)
+                                @php $postCat = $post->categories->first()?->name ?? 'Tin tức'; @endphp
+                                <a class="news-list-item" href="{{ route('news.show', $post->slug) }}">
+                                    <span class="news-index">{{ str_pad((string) ($loop->iteration), 2, '0', STR_PAD_LEFT) }}</span>
+                                    <div>
+                                        <span class="card-kicker">{{ $postCat }} <i>•</i> {{ $post->published_at?->format('d/m/Y') ?? '' }}</span>
+                                        <h3>{{ $post->title }}</h3>
+                                    </div>
+                                    <span data-icon="arrow"></span>
+                                </a>
+                            @endforeach
+                            <a class="news-list-more" href="{{ $panel['moreUrl'] }}">Xem tất cả bài viết <span data-icon="arrow"></span></a>
+                        </div>
+                    @else
+                        <div class="empty-state" style="grid-column:1/-1;">
+                            <span data-icon="book"></span>
+                            <h3>Chưa có bài viết</h3>
+                            <p>Các tin tức và sự kiện mới nhất sẽ sớm được cập nhật.</p>
+                        </div>
                     @endif
                 </div>
-                <div class="menu--icon">
-                    <ul>
-                        <li>
-							<a href="{{ $dlAppstore ?: 'javascript:void(0);' }}" @if ($dlAppstore) target="_blank" rel="noopener" @else class="btn-updating" @endif>
-								<img src="{{ $fe('images/menutop-apps.png') }}">
-							</a>
-						</li>
-                        <li>
-							<a href="{{ $dlGgplay ?: 'javascript:void(0);' }}" @if ($dlGgplay) target="_blank" rel="noopener" @else class="btn-updating" @endif>
-								<img src="{{ $fe('images/menutop-ggplay.png') }}">
-							</a>
-						</li>
-                        <li>
-							<a href="/tai-apk"  target="_blank" rel="noopener">
-								<img src="{{ $fe('images/menutop-apk.png') }}" alt="">
-							</a>
-						</li>
-                        <li>
-							<a href="{{ $dlGialap ?: 'javascript:void(0);' }}" @if ($dlGialap) target="_blank" rel="noopener" @else class="btn-updating" @endif>
-								<img src="{{ $fe('images/menutop-gialap.png') }}">
-							</a>
-						</li>
-                    </ul>
-                </div>
-                <div class="menu--dkymb">
-                    <ul class="mb">
-                        @auth
-                            {{-- Đã đăng nhập (mobile): thay nút Đăng ký bằng lời chào + Thoát. Form logout dùng chung #mr-logout-form ở _header --}}
-                            <li class="mb-hello">
-                                <div class="mb-hello__box">
-                                    <a href="{{ route('account.index') }}" class="mb-hello__user">
-                                        <span class="mb-hello__label">Xin chào:</span>
-                                        <span class="mb-hello__name">{{ auth()->user()->username ?? auth()->user()->name }}</span>
-                                    </a>
-                                    <span class="mb-hello__sep">|</span>
-                                    <a href="{{ route('logout') }}" class="mb-hello__logout"
-                                       onclick="event.preventDefault(); document.getElementById('mr-logout-form').submit();">Thoát</a>
-                                </div>
-                            </li>
-                        @else
-                            <li>
-                                <a href="{{ route('login.page') }}">
-                                    <img src="{{ $fe('images/menutop-dkmb.png') }}">
-                                </a>
-                            </li>
-							@if ($depositEnabled)
-							<li><a href="{{ route('deposit.create') }}"><img src="{{ $fe('images/menutop-napthemb.png') }}"></a></li>
-							@endif
-                        @endauth
-                        
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="menu-social pc">
-            <div class="label18--home"><img src="{{ $fe('images/label18.png') }}"></div>
-            <div class="mainmenu--icon">
-                <ul>
-                    <li><a href="{{ \App\Models\Setting::get('social_fanpage') ?: '#' }}" target="_blank" rel="noopener"><img src="{{ $fe('images/menutop-iconfb.png') }}"></a></li>
-                    <li><a href="{{ \App\Models\Setting::get('social_zalo') ?: '#' }}" target="_blank" rel="noopener"><img src="{{ $fe('images/menutop-icongroup.png') }}"></a></li>
-                    <li><a href="{{ \App\Models\Setting::get('social_youtube') ?: '#' }}" target="_blank" rel="noopener"><img src="{{ $fe('images/menutop-iconutube.png') }}"></a></li>
-                </ul>
-            </div>
-        </div>
+            @endforeach
+        </section>
     </div>
 
-    {{-- Bảng tin: tab theo danh mục, bài viết lấy từ DB --}}
-    <div class="news">
-        <div class="news-bg">
-            <div class="newslayout">
-                {{-- Banner cạnh bảng tin: slider slick, quản lý ở admin (zone home_news).
-                     Mỗi slide phải là 1 thẻ con trực tiếp của .new--img thì slick mới
-                     nhận đúng. Chưa cấu hình banner nào thì rơi về 3 ảnh mặc định. --}}
-                <div class="new--img">
-                    @forelse ($newsBanners as $banner)
-                        <div>
-                            @if ($banner->url)
-                                <a href="{{ $banner->url }}"><img src="{{ $banner->image_url }}" alt="{{ $banner->title }}"></a>
-                            @else
-                                <a><img src="{{ $banner->image_url }}" alt="{{ $banner->title }}"></a>
-                            @endif
-                        </div>
-                    @empty
-                        @foreach (['bangtt-khunghinh1.png', 'bangtt-khunghinh2.png', 'bangtt-khunghinh3.png'] as $default)
-                            <div><a><img src="{{ $fe('images/' . $default) }}" alt=""></a></div>
-                        @endforeach
-                    @endforelse
+    <section class="sects-section" id="mon-phai" aria-labelledby="sects-title">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">MÔN PHÁI VÕ LÂM</span>
+                    <h2 id="sects-title">Muôn lối võ học.<br>Một chốn <em>giang hồ.</em></h2>
                 </div>
-                <div class="news--content">
-                    <div class='content-daily'>
-                        <div class='daily-detail'>
-                            <ul class='menu-tab'>
-                                @foreach ($newsTabs as $tab)
-                                    <li class="{{ $loop->first ? 'active' : '' }}">
-                                        <a href="javascript:void(0);">
-                                            <span>{{ $tab->name }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                            <div class='content-tab'>
-                                @foreach ($newsTabs as $tab)
-                                    @php
-                                        $hasPinned = $tab->posts->contains(fn ($p) => (bool) $p->is_pinned);
-                                    @endphp
-                                    <div class="tab {{ $loop->first ? 'active' : '' }}">
-                                        <div class='row'>
-                                            <div class='daily-right'>
-                                                <div class='content-detail'>
-                                                    <div>
-                                                        @forelse ($tab->posts as $post)
-                                                            <div class='daily-content-text'>
-                                                                <a href="{{ route('news.show', $post->slug) }}">
-                                                                    <p class="post-title-wrap {{ $hasPinned ? 'with-pinned-align' : '' }}">
-                                                                        @if ($post->is_pinned)
-                                                                            <svg class="pinned-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></svg>
-                                                                        @elseif ($hasPinned)
-                                                                            <span class="pinned-star-spacer" aria-hidden="true"></span>
-                                                                        @endif
-                                                                        <span class="post-title-text">{{ $post->title }}</span>
-                                                                    </p>
-                                                                    <span>{{ $post->published_at?->format('d/m/Y') }}</span>
-                                                                </a>
-                                                            </div>
-                                                        @empty
-                                                            <div class='daily-content-text'>
-                                                                <a><p>Chưa có bài viết nào.</p><span></span></a>
-                                                            </div>
-                                                        @endforelse
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                        <div class="daily-seemore">
-                            <a href="{{ route('news.index') }}">Xem toàn bộ</a>
-                        </div>
+                <div class="sect-controls">
+                    <span>KHÁM PHÁ TẠO HÌNH</span>
+                    <button type="button" id="sect-prev" class="icon-button previous" aria-label="Môn phái trước"><span data-icon="arrow"></span></button>
+                    <button type="button" id="sect-next" class="icon-button" aria-label="Môn phái tiếp theo"><span data-icon="arrow"></span></button>
+                </div>
+            </div>
+            <div id="sect-stage" class="sect-stage" role="tabpanel" tabindex="0"></div>
+            <div id="sect-tabs" class="sect-tabs" role="tablist" aria-label="Tạo hình môn phái"></div>
+            <p class="sect-note">Tạo hình và nội dung minh họa. Thông tin môn phái chính thức sẽ được nhà phát hành cập nhật.</p>
+        </div>
+    </section>
+
+    <section class="world-section paper-section">
+        <div class="container">
+            <div class="section-heading reveal">
+                <div>
+                    <span class="eyebrow">PHONG VỊ VÕ LÂM</span>
+                    <h2>Hào khí còn <em>vang mãi</em></h2>
+                </div>
+                <div class="section-aside">
+                    <p>Giữa đao kiếm và phong trần,<br>vẫn còn đó một chữ tình.</p>
+                </div>
+            </div>
+            <div class="world-grid">
+                <a class="world-card reveal" href="{{ route('news.index') }}">
+                    <img src="{{ $jxImg('siege.webp') }}" alt="Hai đoàn quân hội tụ trước thành cổ" width="1672" height="941" loading="lazy">
+                    <div class="world-card-content">
+                        <span class="eyebrow">HÀO KHÍ CHIẾN TRƯỜNG</span>
+                        <h3>Cờ dựng. Trống vang.</h3>
+                        <p>Hội quân dưới một màu cờ.<br>Cùng bằng hữu bước vào câu chuyện Tống Liêu.</p>
+                        <span class="world-card-arrow" data-icon="arrow"></span>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Giới thiệu nhân vật (dữ liệu tĩnh, sửa trong partial _characters) --}}
-    @include('frontend.partials._characters')
-
-    {{-- Tính năng đặc sắc: slider quản lý từ admin (zone home_hero).
-         Cần tối thiểu 5 slide để CSS sprev/snext/sprev2/snext2 hoạt động đúng.
-         Nếu admin chưa đủ slide, pad thêm bằng ảnh demo. --}}
-    @php
-        $sliderPad = max(0, 5 - $sliders->count());
-    @endphp
-    <div class="tinhnang">
-        <div>
-            <div class="title"><img src="{{ $fe('images/title-tinhnang.png') }}"></div>
-            <div class="rev_slider">
-                @foreach ($sliders as $slider)
-                    <div class="rev_slide">
-                        <div class="slide-img">
-                            @if ($slider->url)
-                                <a href="{{ $slider->url }}"><img src="{{ $slider->image_url }}" alt="{{ $slider->title }}"></a>
-                            @else
-                                <img src="{{ $slider->image_url }}" alt="{{ $slider->title }}">
-                            @endif
-                        </div>
+                </a>
+                <a class="world-card reveal" href="{{ route('news.index') }}">
+                    <img src="{{ $jxImg('duel.webp') }}" alt="Hai kiếm khách giao đấu giữa rừng trúc" width="1672" height="941" loading="lazy">
+                    <div class="world-card-content">
+                        <span class="eyebrow">KIẾM Ý GIANG HỒ</span>
+                        <h3>Một nét kiếm. Một đời.</h3>
+                        <p>Thanh kiếm trong tay, khí phách trong tim.<br>Gặp lại tinh thần võ hiệp giữa núi rừng.</p>
+                        <span class="world-card-arrow" data-icon="arrow"></span>
                     </div>
-                @endforeach
-              
+                </a>
             </div>
         </div>
-    </div>
+    </section>
 
-    {{-- Kích hoạt video hero: gán src từ data-src rồi phát, thêm class
-         is-video-ready để CSS fade video đè lên ảnh fallback (xem style.css). --}}
-    @push('scripts')
-    <script>
-    (function () {
-        var hero = document.querySelector('[data-home-hero]');
-        if (!hero) return;
-
-        // Trong các trình duyệt in-app (Zalo, Facebook, Messenger, TikTok, WebView...),
-        // dùng ảnh hero tĩnh chuẩn khung hình thay cho video để tránh bị chặn autoplay.
-        var ua = navigator.userAgent || '';
-        var isInAppWebView = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|BytedanceWebview|Musical_ly|TikTok|Line\/|MicroMessenger|\bwv\b/i.test(ua)
-            || (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua));
-
-        if (isInAppWebView) {
-            document.body.classList.add('home-hero-webview');
-            return;
-        }
-
-        var video = hero.querySelector('.home-hero-video');
-        if (!video) return;
-
-        var isMobile = window.innerWidth <= 1000;
-        video.muted = true;
-        video.defaultMuted = true;
-        video.playsInline = true;
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-
-        video.querySelectorAll('source[data-src]').forEach(function (source) {
-            source.src = (isMobile && source.dataset.mobileSrc) ? source.dataset.mobileSrc : source.dataset.src;
-        });
-
-        var ready = false;
-        function markReady() {
-            if (ready || video.paused) return;
-            ready = true;
-            hero.classList.add('is-video-ready');
-            document.body.classList.add('home-hero-video-ready');
-        }
-
-        // Chỉ hiện video khi thực sự đang phát để tránh hiện nút Play/timeline mặc định của iOS khi bị chặn autoplay.
-        video.addEventListener('playing', markReady);
-
-        video.load();
-        if (!video.paused && video.readyState >= 2) markReady();
-
-        function tryPlay() {
-            var playPromise = video.play();
-            if (playPromise && typeof playPromise.then === 'function') {
-                playPromise.then(markReady).catch(function () {
-                    // Autoplay bị chặn (vd: Zalo WebView / Low Power Mode) — giữ ảnh tĩnh, thử phát lại khi người dùng chạm màn hình.
-                    var unlock = function () {
-                        video.muted = true;
-                        video.play().then(markReady).catch(function () {});
-                    };
-                    window.addEventListener('touchstart', unlock, { once: true, passive: true });
-                    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-                    window.addEventListener('click', unlock, { once: true, passive: true });
-                });
-            }
-        }
-
-        tryPlay();
-    })();
-    </script>
-    @endpush
+    <section class="community-section paper-section">
+        <div class="container">
+            <div class="community-panel reveal">
+                <div class="community-copy">
+                    <span class="eyebrow">BẰNG HỮU TỨ PHƯƠNG</span>
+                    <h2>Hẹn nhau một chén.<br>Nhớ nhau một đời.</h2>
+                    <p>Giang hồ rộng lớn, có bạn đồng hành mới thành câu chuyện. Cùng gặp lại những người tri kỷ.</p>
+                </div>
+                <button type="button" class="button button-jade" data-action="community">
+                    <span data-icon="group"></span>Kết nối cộng đồng<span data-icon="arrow"></span>
+                </button>
+            </div>
+        </div>
+    </section>
 @endsection

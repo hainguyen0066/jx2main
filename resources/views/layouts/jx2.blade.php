@@ -1,0 +1,157 @@
+@php
+    $siteName = \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện');
+    $siteDesc = \App\Models\Setting::get('site_description', 'Tống Liêu Kỳ Truyện — Không gian kiếm hiệp, bằng hữu hội ngộ.');
+    $depositEnabled = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'deposit_enabled')->value('value') === '1';
+
+    $socialFanpage = trim((string) \App\Models\Setting::get('social_fanpage', ''));
+    $socialZalo = trim((string) \App\Models\Setting::get('social_zalo', ''));
+    $socialYoutube = trim((string) \App\Models\Setting::get('social_youtube', ''));
+
+    $communityLinks = [];
+    foreach (preg_split('/\R/', (string) \App\Models\Setting::get('community_links', '')) as $line) {
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (count($parts) === 2 && $parts[0] !== '' && preg_match('#^https?://#i', $parts[1])) {
+            $communityLinks[] = ['label' => $parts[0], 'url' => $parts[1]];
+        }
+    }
+    if ($communityLinks === []) {
+        foreach (['Fanpage' => $socialFanpage, 'Nhóm Zalo' => $socialZalo, 'YouTube' => $socialYoutube] as $label => $url) {
+            if ($url !== '' && $url !== '#') {
+                $communityLinks[] = ['label' => $label, 'url' => $url];
+            }
+        }
+    }
+
+    $dlAppstore = trim((string) \App\Models\Setting::get('download_appstore', ''));
+    $dlGgplay   = trim((string) \App\Models\Setting::get('download_ggplay', ''));
+    $dlApk      = route('apk.download');
+    $dlGialap   = trim((string) \App\Models\Setting::get('download_emulator', ''));
+
+    $jx2Page = $jx2Page ?? 'home';
+    $jx2Config = [
+        'sectImageBase' => asset('jx2-assets/images/sects') . '/',
+        'links' => [
+            'news' => route('news.index'),
+            'support' => $socialFanpage ?: $socialZalo,
+            'fanpage' => $socialFanpage,
+        ],
+        'downloadLinks' => [
+            'appstore' => $dlAppstore,
+            'ggplay' => $dlGgplay,
+            'apk' => $dlApk,
+            'emulator' => $dlGialap,
+        ],
+        'communityLinks' => $communityLinks,
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0a2a26">
+    <meta name="description" content="@yield('meta_description', $siteDesc)">
+    @hasSection('meta_image')
+        <meta property="og:image" content="@yield('meta_image')">
+    @endif
+    <meta property="og:title" content="@yield('title', $siteName)">
+    <title>@yield('title', $siteName)</title>
+    <link rel="icon" href="{{ asset('jx2-assets/images/logo.webp') }}" type="image/webp">
+    <link rel="stylesheet" href="{{ asset_v('jx2-assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('jx2-assets/css/readability.css') }}">
+    @stack('styles')
+</head>
+<body data-page="{{ $jx2Page }}" class="@yield('body-class')">
+    <a class="skip-link" href="#main">Đến nội dung chính</a>
+
+    <header id="site-header">
+        <div class="nav-shell">
+            <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName }} — Trang chủ">
+                <img src="{{ asset('jx2-assets/images/logo.webp') }}" alt="{{ $siteName }}" width="1536" height="1024">
+                <span><b>TỐNG LIÊU</b><small>KỲ TRUYỆN</small></span>
+            </a>
+
+            <nav class="desktop-nav" aria-label="Điều hướng chính">
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Trang chủ</a>
+                <a href="{{ route('news.index') }}" class="{{ request()->routeIs('news.*') ? 'active' : '' }}">Tin tức</a>
+                <a href="{{ route('home') }}#mon-phai">Môn phái</a>
+                @if ($depositEnabled)
+                    <a href="{{ route('deposit.create') }}" class="{{ request()->routeIs('deposit.*') ? 'active' : '' }}">Nạp thẻ</a>
+                @endif
+                <button type="button" data-action="community">Cộng đồng</button>
+            </nav>
+
+            <div class="nav-actions">
+                @auth
+                    <a class="icon-button account-button" href="{{ route('account.index') }}" aria-label="Tài khoản ({{ auth()->user()->username ?? auth()->user()->name }})" title="Tài khoản: {{ auth()->user()->username ?? auth()->user()->name }}">
+                        <span data-icon="user"></span>
+                    </a>
+                @else
+                    <a class="icon-button account-button" href="{{ route('login.page') }}" aria-label="Đăng nhập" title="Đăng nhập">
+                        <span data-icon="user"></span>
+                    </a>
+                @endauth
+                <button type="button" class="button button-gold nav-download" data-action="download">
+                    <span data-icon="download"></span><span>Tải game</span>
+                </button>
+                <button type="button" class="icon-button menu-toggle" aria-label="Mở menu" aria-controls="mobile-nav" aria-expanded="false">
+                    <span data-icon="menu"></span>
+                </button>
+            </div>
+        </div>
+
+        <nav id="mobile-nav" class="mobile-nav" aria-label="Điều hướng trên điện thoại" hidden>
+            <a href="{{ route('home') }}">Trang chủ</a>
+            <a href="{{ route('news.index') }}">Tin tức</a>
+            <a href="{{ route('home') }}#mon-phai">Môn phái</a>
+            @if ($depositEnabled)
+                <a href="{{ route('deposit.create') }}">Nạp thẻ</a>
+            @endif
+            @auth
+                <a href="{{ route('account.index') }}">Tài khoản ({{ auth()->user()->username ?? auth()->user()->name }})</a>
+            @else
+                <a href="{{ route('login.page') }}">Đăng nhập</a>
+                <a href="{{ route('register.page') }}">Đăng ký</a>
+            @endauth
+            <button type="button" data-action="community">Cộng đồng</button>
+            <button type="button" data-action="support">Hỗ trợ</button>
+        </nav>
+    </header>
+
+    <main id="main">
+        @yield('content')
+    </main>
+
+    <footer id="site-footer">
+        <div class="container footer-main">
+            <a class="footer-brand" href="{{ route('home') }}">
+                <img src="{{ asset('jx2-assets/images/logo.webp') }}" alt="{{ $siteName }}" width="1536" height="1024">
+            </a>
+            <div class="footer-message">
+                <span class="eyebrow">TỐNG LIÊU KỲ TRUYỆN</span>
+                <h2>Giang hồ có hẹn.<br>Bằng hữu có nhau.</h2>
+            </div>
+            <div class="footer-links">
+                <a href="{{ route('news.index') }}">Tin tức <span data-icon="arrow"></span></a>
+                @if ($depositEnabled)
+                    <a href="{{ route('deposit.create') }}">Nạp thẻ <span data-icon="arrow"></span></a>
+                @endif
+                <a href="{{ route('privacy.policy') }}">Chính sách bảo mật <span data-icon="arrow"></span></a>
+                <button type="button" data-action="support">Trung tâm hỗ trợ <span data-icon="arrow"></span></button>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span>LOHIGAME <i>•</i> {{ mb_strtoupper($siteName) }}</span>
+            <span>{{ date('Y') }}</span>
+        </div>
+    </footer>
+
+    <button id="back-to-top" class="icon-button back-top" aria-label="Về đầu trang"><span data-icon="up"></span></button>
+
+    <script>window.JX2_SITE_CONFIG = @json($jx2Config);</script>
+    <script src="{{ asset_v('jx2-assets/js/config.js') }}"></script>
+    <script src="{{ asset_v('jx2-assets/js/laravel-app.js') }}"></script>
+    @stack('scripts')
+</body>
+</html>

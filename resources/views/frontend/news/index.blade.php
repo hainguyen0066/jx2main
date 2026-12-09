@@ -1,55 +1,88 @@
 {{--
-    Trang danh sách tin tức (tintuc.html). Nhận từ NewsController@index:
+    Trang danh sách tin tức (giao diện Tống Liêu Kỳ Truyện). Nhận từ NewsController@index:
       $posts, $categories, $currentCategory
 --}}
-@extends('layouts.frontend')
+@extends('layouts.jx2', ['jx2Page' => 'news'])
 
-@section('title', 'Tin Tức - ' . \App\Models\Setting::get('site_name', ''))
-@section('body-class', 'bg-detail')
+@section('title', 'Tin tức & sự kiện — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @section('content')
-    <div class="logo-mb"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
-    <div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
+    @php $jxImg = fn (string $path) => asset('jx2-assets/images/' . $path); @endphp
 
-    <div class="">
-        <div class="title">
-            <h3>TIN TỨC</h3>
-        </div>
-        <div class="tintuc">
-            <div class="">
-                @include('frontend.partials._news_nav')
-
-                <main class="content">
-                    @php
-                        $hasPinned = $posts->contains(fn ($p) => (bool) $p->is_pinned);
-                    @endphp
-                    <div>
-                        @forelse ($posts as $post)
-                            <div class="content-tintuc">
-                                <a href="{{ route('news.show', $post->slug) }}">
-                                    <p class="post-title-wrap {{ $hasPinned ? 'with-pinned-align' : '' }}">
-                                        @if ($post->is_pinned)
-                                            <svg class="pinned-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.2 6.5 7.2 1-5.2 5.1 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5.1 7.2-1z"/></svg>
-                                        @elseif ($hasPinned)
-                                            <span class="pinned-star-spacer" aria-hidden="true"></span>
-                                        @endif
-                                        <span class="post-title-text">{{ $post->title }}</span>
-                                    </p>
-                                    <span>{{ $post->published_at?->format('d/m/Y') }}</span>
-                                </a>
-                            </div>
-                        @empty
-                            <div class="content-tintuc">
-                                <a><p>Không tìm thấy bài viết nào.</p></a>
-                            </div>
-                        @endforelse
-                    </div>
-
-                    {{ $posts->links('frontend.partials._pagination') }}
-                </main>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <span>Tin tức</span>
             </div>
+            <span class="eyebrow">CHUYỆN CHỐN GIANG HỒ</span>
+            <h1>Tin tức &amp; sự kiện</h1>
+            <p>Những câu chuyện võ lâm, thông tin và lời hẹn cùng bằng hữu.</p>
         </div>
-    </div>
+    </section>
 
-    <div class="footer-detail"></div>
+    <section class="news-page-section container">
+        <div class="news-controls">
+            <div class="section-tabs" id="news-filter" aria-label="Lọc chuyên mục">
+                <a href="{{ route('news.index', request()->only('q')) }}" class="{{ empty($currentCategory) ? 'active' : '' }}" style="display:inline-flex;align-items:center;">Tất cả</a>
+                @foreach ($categories as $cat)
+                    <a href="{{ route('news.index', array_filter(['danh-muc' => $cat->slug, 'q' => request('q')])) }}"
+                       class="{{ $currentCategory === $cat->slug ? 'active' : '' }}"
+                       style="display:inline-flex;align-items:center;">
+                        {{ $cat->name }}
+                    </a>
+                @endforeach
+            </div>
+
+            <form method="GET" action="{{ route('news.index') }}" class="search-field">
+                @if ($currentCategory)
+                    <input type="hidden" name="danh-muc" value="{{ $currentCategory }}">
+                @endif
+                <span data-icon="search"></span>
+                <input id="news-search" name="q" type="search" value="{{ request('q') }}" placeholder="Tìm câu chuyện của bạn..." aria-label="Tìm bài viết">
+            </form>
+        </div>
+
+        <div class="news-results-line">
+            <span id="search-count" aria-live="polite">{{ $posts->total() }} bài viết</span>
+        </div>
+
+        <div class="news-grid" id="news-grid" aria-live="polite">
+            @forelse ($posts as $post)
+                @php
+                    $thumb = $post->thumbnail_url ?: $jxImg('hero.webp');
+                    $catName = $post->categories->first()?->name ?? 'Tin tức';
+                    $excerpt = $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $post->content), 140);
+                @endphp
+                <article class="news-card">
+                    <a class="news-card-art" href="{{ route('news.show', $post->slug) }}">
+                        <img src="{{ $thumb }}" alt="{{ $post->title }}" width="1200" height="675" loading="lazy">
+                        <span class="article-tag">{{ $catName }}</span>
+                        <span class="card-arrow"><span data-icon="arrow"></span></span>
+                    </a>
+                    <div class="news-card-body">
+                        <span class="card-kicker">{{ $post->published_at?->format('d/m/Y') ?? '' }}@if ($post->is_pinned) <i>•</i> Ghim @endif</span>
+                        <h3><a href="{{ route('news.show', $post->slug) }}">{{ $post->title }}</a></h3>
+                        <p>{{ $excerpt }}</p>
+                        <a href="{{ route('news.show', $post->slug) }}" class="inline-link">Đọc tiếp <span data-icon="arrow"></span></a>
+                    </div>
+                </article>
+            @empty
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <span data-icon="search"></span>
+                    <h3>Chưa tìm thấy bài viết</h3>
+                    <p>Thử một từ khóa ngắn hơn hoặc chọn chuyên mục khác.</p>
+                </div>
+            @endforelse
+        </div>
+
+        @if ($posts->hasPages())
+            <div style="margin-top:32px;display:flex;justify-content:center;">
+                {{ $posts->links('frontend.partials._pagination') }}
+            </div>
+        @else
+            <p class="news-end-note">Bạn đã xem hết các bài viết trong chuyên mục này.</p>
+        @endif
+    </section>
 @endsection
