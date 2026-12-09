@@ -3,9 +3,11 @@
     $siteDesc = \App\Models\Setting::get('site_description', 'Tống Liêu Kỳ Truyện — Không gian kiếm hiệp, bằng hữu hội ngộ.');
     $depositEnabled = \Illuminate\Support\Facades\DB::table('settings')->where('key', 'deposit_enabled')->value('value') === '1';
 
-    $socialFanpage = trim((string) \App\Models\Setting::get('social_fanpage', ''));
-    $socialZalo = trim((string) \App\Models\Setting::get('social_zalo', ''));
-    $socialYoutube = trim((string) \App\Models\Setting::get('social_youtube', ''));
+    $validUrl = fn (string $u): string => ($u !== '' && $u !== '#' && preg_match('#^(https?://|/)#i', $u)) ? $u : '';
+
+    $socialFanpage = $validUrl(trim((string) \App\Models\Setting::get('social_fanpage', '')));
+    $socialZalo = $validUrl(trim((string) \App\Models\Setting::get('social_zalo', '')));
+    $socialYoutube = $validUrl(trim((string) \App\Models\Setting::get('social_youtube', '')));
 
     $communityLinks = [];
     foreach (preg_split('/\R/', (string) \App\Models\Setting::get('community_links', '')) as $line) {
@@ -16,16 +18,17 @@
     }
     if ($communityLinks === []) {
         foreach (['Fanpage' => $socialFanpage, 'Nhóm Zalo' => $socialZalo, 'YouTube' => $socialYoutube] as $label => $url) {
-            if ($url !== '' && $url !== '#') {
+            if ($url !== '') {
                 $communityLinks[] = ['label' => $label, 'url' => $url];
             }
         }
     }
 
-    $dlAppstore = trim((string) \App\Models\Setting::get('download_appstore', ''));
-    $dlGgplay   = trim((string) \App\Models\Setting::get('download_ggplay', ''));
-    $dlApk      = route('apk.download');
-    $dlGialap   = trim((string) \App\Models\Setting::get('download_emulator', ''));
+    $dlAppstore = $validUrl(trim((string) \App\Models\Setting::get('download_appstore', '')));
+    $dlGgplay   = $validUrl(trim((string) \App\Models\Setting::get('download_ggplay', '')));
+    $rawApk     = trim((string) \App\Models\Setting::get('download_apk', ''));
+    $dlApk      = ($rawApk !== '' && preg_match('#^https?://#i', $rawApk)) ? route('apk.download') : '';
+    $dlGialap   = $validUrl(trim((string) \App\Models\Setting::get('download_emulator', '')));
 
     $jx2Page = $jx2Page ?? 'home';
     $jx2Config = [

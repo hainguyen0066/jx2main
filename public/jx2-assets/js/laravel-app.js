@@ -97,7 +97,7 @@
     const items = [
       { label: 'App Store (iOS)', url: dl.appstore || '', icon: 'download' },
       { label: 'Google Play (Android)', url: dl.ggplay || '', icon: 'download' },
-      { label: 'Tải file APK trực tiếp', url: dl.apk || '/tai-apk', icon: 'download' },
+      { label: 'Tải file APK trực tiếp', url: dl.apk || '', icon: 'download' },
       { label: 'Bản PC / Giả lập', url: dl.emulator || '', icon: 'download' }
     ].filter(x => x.url);
 
