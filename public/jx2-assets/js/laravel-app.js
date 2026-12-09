@@ -4,7 +4,7 @@
   const SITE = window.JX2_SITE_CONFIG || { links: {}, downloadLinks: {}, communityLinks: [] };
   const $ = (s, p = document) => p.querySelector(s);
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const paths = {
     arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
@@ -294,3 +294,4 @@
     $$('.reveal').forEach(el => el.classList.add('in-view'));
   }
 })();
+
