@@ -78,8 +78,8 @@ html {scroll-padding-top:88px}
 .footer-legal {border-top:1px solid rgba(213,177,108,.18);padding:22px 0;display:grid;grid-template-columns:1fr 1.3fr;gap:24px;font-size:12px;line-height:1.75;color:#b4c1ad}
 .footer-specs {display:flex;flex-direction:column;gap:4px}
 .jx2-age-badge {position:fixed;top:98px;left:18px;z-index:40;pointer-events:none}
-.jx2-age-badge img {height:42px;width:auto;display:block;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
-@media(max-width:767px){.jx2-age-badge{top:74px;left:10px}.jx2-age-badge img{height:30px}}
+.jx2-age-badge img {height:64px;width:auto;display:block;object-fit:contain;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+@media(max-width:767px){.jx2-age-badge{top:74px;left:10px}.jx2-age-badge img{height:40px}}
 .footer-specs span {color:#8fa38e}
 .footer-specs strong {color:#e6dcc5;font-weight:600}
 .footer-license p {margin:0 0 4px}
