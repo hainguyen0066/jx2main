@@ -171,6 +171,24 @@
                 <button type="button" data-action="support">Trung tâm hỗ trợ <span data-icon="arrow"></span></button>
             </div>
         </div>
+        <div class="container footer-legal">
+            <div class="footer-specs">
+                <div><span>Tên sản phẩm:</span> <strong>{{ $siteName }}</strong></div>
+                <div><span>Thiết bị tương thích:</span> Điện thoại thông minh, máy tính bảng và PC</div>
+                <div><span>Cấu hình:</span> Android 5.1, RAM 4GB trở lên · iOS 9.0, iPhone 6 trở lên</div>
+                <div><span>Dung lượng yêu cầu:</span> 2.5GB</div>
+            </div>
+            <div class="footer-license">
+                <p>Giấy phép cung cấp dịch vụ trò chơi điện tử G1 trên mạng số: 117/GP-PTTH&amp;TTĐT do Bộ Thông tin và Truyền thông cấp ngày 17/06/2026</p>
+                <p>Quyết định phát hành trò chơi số: 491/QĐ-PTTH&amp;TTĐT bởi LOHIGAME CO,.LTD ngày 10/08/2026</p>
+                <p>Trụ sở chính: 139/9 Năm Châu, Phường Bảy Hiền, TP. Hồ Chí Minh, Việt Nam</p>
+                <p class="footer-legal-links">
+                    <a href="{{ route('privacy.policy') }}">Privacy Policy</a>
+                    <span aria-hidden="true">|</span>
+                    <a href="{{ route('privacy.choices') }}">User Privacy Choices</a>
+                </p>
+            </div>
+        </div>
         <div class="container footer-bottom">
             <span>LOHIGAME <i>•</i> {{ mb_strtoupper($siteName) }}</span>
             <span>{{ date('Y') }}</span>

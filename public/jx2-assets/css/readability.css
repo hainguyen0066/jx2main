@@ -75,6 +75,15 @@ html {scroll-padding-top:88px}
 .mobile-nav-submenu {padding:0 0 8px 16px}
 .mobile-nav-submenu a {display:block;padding:9px 10px;color:#dce4d4;font-size:14px;border-bottom:1px solid #ffffff08}
 .mobile-nav-submenu a:last-child {border-bottom:0}
+.footer-legal {border-top:1px solid rgba(213,177,108,.18);padding:22px 0;display:grid;grid-template-columns:1fr 1.3fr;gap:24px;font-size:12px;line-height:1.75;color:#b4c1ad}
+.footer-specs {display:flex;flex-direction:column;gap:4px}
+.footer-specs span {color:#8fa38e}
+.footer-specs strong {color:#e6dcc5;font-weight:600}
+.footer-license p {margin:0 0 4px}
+.footer-legal-links {margin-top:8px !important;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.footer-legal-links a {color:#f0d79e;text-decoration:underline;text-underline-offset:3px}
+.footer-legal-links a:hover {color:#fff2c9}
+@media(max-width:767px){.footer-legal{grid-template-columns:1fr;gap:16px;padding:18px 0}}
 .sect-tab-symbol {color:#bad0ae;border-color:#9db58a80}
 .sect-controls .icon-button {width:44px;height:44px;color:#fff0c6;border-color:#ba9a5780}
 .sect-controls>span {font-size:12px;opacity:1;color:#d8dfbd;letter-spacing:.04em}
