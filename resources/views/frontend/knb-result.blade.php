@@ -3,16 +3,25 @@
       $exchange : KnbExchange của chính user (completed | pending | failed)
       $balance  : số dư KPoint hiện tại của user
 --}}
-@extends('layouts.frontend')
+@extends('layouts.jx2', ['jx2Page' => 'payment'])
 
-@section('title', 'Kết quả đổi KNB - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
-@section('body-class', 'bg-detail')
+@section('title', 'Kết quả đổi KNB — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @section('content')
-    <div class="logo-mb pc"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
-    <div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
-
-    <div class="title"><h3>KẾT QUẢ ĐỔI KNB</h3></div>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <a href="{{ route('account.knb.page') }}">Đổi KNB</a>
+                <span data-icon="chevron"></span>
+                <span>Kết quả đổi KNB</span>
+            </div>
+            <span class="eyebrow">TRUNG TÂM GIAO DỊCH</span>
+            <h1>Kết quả đổi KNB</h1>
+        </div>
+    </section>
+    <section class="payment-section container">
 
     @php
         $state = match ($exchange->status) { 'completed' => 'success', 'failed' => 'failed', default => 'pending' };
@@ -63,5 +72,5 @@
         ],
     })
 
-    <div class="footer-detail"></div>
+    </section>
 @endsection

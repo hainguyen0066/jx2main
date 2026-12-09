@@ -6,10 +6,9 @@
       $user     : user hiện tại
       $packages : Deposit::packages() — mức Point theo gói nạp, đổi 10 point = 1 KNB
 --}}
-@extends('layouts.frontend')
+@extends('layouts.jx2', ['jx2Page' => 'payment'])
 
-@section('title', 'Đổi KNB - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
-@section('body-class', 'bg-detail')
+@section('title', 'Đổi KNB — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @push('styles')
 <style>
@@ -112,15 +111,22 @@
 @section('content')
     @php $fe = fn (string $path) => asset('frontend/assets/' . $path); @endphp
 
-    <div class="logo-mb pc"><img src="{{ $fe('images/logo-large.png') }}"></div>
-    <div class="label18"><img src="{{ $fe('images/label18.png') }}"></div>
-
-    <div class="">
-        <div class="title">
-            <h3>ĐỔI KPOINT SANG KNB</h3>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <a href="{{ route('account.index') }}">Tài khoản</a>
+                <span data-icon="chevron"></span>
+                <span>Đổi KNB</span>
+            </div>
+            <span class="eyebrow">TRUNG TÂM GIAO DỊCH</span>
+            <h1>Đổi KPoint sang KNB</h1>
+            <p>Tỉ giá: 10 KPoint = 1 KNB</p>
         </div>
-        <div class="subtitle"><h4>Tỉ giá: 10 KPoint = 1 KNB</h4></div>
+    </section>
 
+    <section class="payment-section container">
         <div class="nap-the-box knb-panel">
             <div class="knb-row">Tài khoản game: <strong>{{ $user->username }}</strong></div>
             <div class="knb-row">Số dư hiện tại: <strong id="knb-balance">{{ number_format($user->xu_balance) }}</strong> KPoint</div>
@@ -170,12 +176,11 @@
                 <a href="{{ route('deposit.create') }}" style="font-size:.85vw; color:#703D00;">&larr; Quay lại trang nạp thẻ</a>
             </p>
         </div>
-    </div>
-
-    <div class="footer-detail"></div>
+    </section>
 @endsection
 
 @push('scripts')
+<script src="{{ asset_v('frontend/assets/js/jquery.min.js') }}"></script>
 <script>
 (function ($) {
     var userBalance = {{ (int) $user->xu_balance }};

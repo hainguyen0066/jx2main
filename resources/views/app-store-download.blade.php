@@ -70,7 +70,7 @@
     <script type="text/javascript">
         var store_link = {!! json_encode($storeLink) !!};
         var web_store_link = {!! json_encode($webStoreLink) !!};
-        var appIcon = "https://cdnimg.tinhtrongthienha.vn/files/2026/09/6a9e719c5c1b84.27762294.png";
+        var appIcon = "{{ asset('jx2-assets/images/logo.webp') }}";
         var app_name = {!! json_encode($appName) !!};
 
         function is_custom_redirection() {

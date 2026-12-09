@@ -1,25 +1,27 @@
-@extends('layouts.frontend')
-@section('title', 'Chính Sách Quyền Riêng Tư - Tống Liêu Kỳ Truyện')
-@section('meta_description', 'Chính sách quyền riêng tư của game Tống Liêu Kỳ Truyện (Võ Lâm Truyền Kỳ 2). Thông tin về thu thập, sử dụng và bảo vệ dữ liệu cá nhân của người dùng.')
-@section('body-class', 'bg-detail')
+@extends('layouts.jx2', ['jx2Page' => 'legal'])
+@section('title', 'Chính Sách Quyền Riêng Tư — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
+@section('meta_description', 'Chính Sách Quyền Riêng Tư của game ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') . ' (Võ Lâm Truyền Kỳ 2).')
 
 @section('content')
-<div class="logo-mb pc"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
-<div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <span>Chính Sách Quyền Riêng Tư</span>
+            </div>
+            <span class="eyebrow">PHÁP LÝ & BẢO MẬT</span>
+            <h1>Chính Sách Quyền Riêng Tư</h1>
+        </div>
+    </section>
 
-<div class="">
-    <div class="title">
-        <h3>CHÍNH SÁCH QUYỀN RIÊNG TƯ</h3>
-    </div>
-    <div class="tintuc">
-        <div class="">
-            <main class="content">
-                <h3 class="main-title">Chính Sách Quyền Riêng Tư</h3>
-
+    <div class="article-shell">
+        <div class="container">
+            <article class="article-body" style="max-width:900px;margin:0 auto;">
                 <section class="section">
                     <p><em>Ngày hiệu lực: 01/08/2026 &nbsp;|&nbsp; Cập nhật lần cuối: 17/08/2026</em></p>
 
-                    <p>LOHIGAME CO., LTD ("chúng tôi", "công ty") trân trọng quyền riêng tư của bạn. Chính sách này mô tả cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân của bạn khi bạn sử dụng game <strong>Tống Liêu Kỳ Truyện</strong> (bao gồm ứng dụng di động, website <strong>tinhtrongthienha.vn</strong> và các dịch vụ liên quan, gọi chung là "Dịch vụ").</p>
+                    <p>LOHIGAME CO., LTD ("chúng tôi", "công ty") trân trọng quyền riêng tư của bạn. Chính sách này mô tả cách chúng tôi thu thập, sử dụng, lưu trữ và bảo vệ thông tin cá nhân của bạn khi bạn sử dụng game <strong>Tống Liêu Kỳ Truyện</strong> (bao gồm ứng dụng di động, website <strong>{{ request()->getHost() }}</strong> và các dịch vụ liên quan, gọi chung là "Dịch vụ").</p>
 
                     <p>Bằng việc đăng ký tài khoản hoặc sử dụng Dịch vụ, bạn đồng ý với các điều khoản trong Chính sách này. Nếu bạn không đồng ý, vui lòng ngừng sử dụng Dịch vụ.</p>
 
@@ -107,7 +109,7 @@
                         <li><strong>Quyền từ chối:</strong> hủy đăng ký nhận email/thông báo marketing bất kỳ lúc nào.</li>
                         <li><strong>Quyền di chuyển dữ liệu:</strong> nhận dữ liệu của bạn dưới định dạng có thể đọc được.</li>
                     </ul>
-                    <p>Để thực hiện các quyền trên, vui lòng liên hệ qua email: <strong>support@tinhtrongthienha.vn</strong> hoặc xem trang <a href="{{ url('/user-privacy-choices') }}" style="color:inherit;text-decoration:underline;">Lựa Chọn Quyền Riêng Tư</a>.</p>
+                    <p>Để thực hiện các quyền trên, vui lòng liên hệ qua email: <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong> hoặc xem trang <a href="{{ url('/user-privacy-choices') }}" style="color:inherit;text-decoration:underline;">Lựa Chọn Quyền Riêng Tư</a>.</p>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
 
@@ -143,16 +145,13 @@
                     <ul>
                         <li><strong>Công ty:</strong> LOHIGAME CO., LTD</li>
                         <li><strong>Địa chỉ:</strong> 139/9 Năm Châu, Phường Bảy Hiền, TP. Hồ Chí Minh, Việt Nam</li>
-                        <li><strong>Email:</strong> support@tinhtrongthienha.vn</li>
-                        <li><strong>Website:</strong> <a href="https://tinhtrongthienha.vn" style="color:inherit;text-decoration:underline;">tinhtrongthienha.vn</a></li>
+                        <li><strong>Email:</strong> {{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</li>
+                        <li><strong>Website:</strong> <a href="{{ url("/") }}" style="color:inherit;text-decoration:underline;">{{ request()->getHost() }}</a></li>
                     </ul>
 
                     <p style="margin-top:2em; opacity:.6; font-size:13px;">© 2026 LOHIGAME CO., LTD. Bảo lưu mọi quyền.</p>
                 </section>
-            </main>
+            </article>
         </div>
     </div>
-</div>
-
-<div class="footer-detail"></div>
 @endsection

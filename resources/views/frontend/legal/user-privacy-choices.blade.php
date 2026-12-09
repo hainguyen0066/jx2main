@@ -1,21 +1,23 @@
-@extends('layouts.frontend')
-@section('title', 'Lựa Chọn Quyền Riêng Tư - Tống Liêu Kỳ Truyện')
-@section('meta_description', 'Quản lý quyền riêng tư của bạn trong game Tống Liêu Kỳ Truyện. Yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân, hủy đăng ký thông báo marketing.')
-@section('body-class', 'bg-detail')
+@extends('layouts.jx2', ['jx2Page' => 'legal'])
+@section('title', 'Lựa Chọn Quyền Riêng Tư — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
+@section('meta_description', 'Lựa Chọn Quyền Riêng Tư của game ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện') . ' (Võ Lâm Truyền Kỳ 2).')
 
 @section('content')
-<div class="logo-mb pc"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
-<div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <span>Lựa Chọn Quyền Riêng Tư</span>
+            </div>
+            <span class="eyebrow">PHÁP LÝ & BẢO MẬT</span>
+            <h1>Lựa Chọn Quyền Riêng Tư Của Bạn</h1>
+        </div>
+    </section>
 
-<div class="">
-    <div class="title">
-        <h3>LỰA CHỌN QUYỀN RIÊNG TƯ</h3>
-    </div>
-    <div class="tintuc">
-        <div class="">
-            <main class="content">
-                <h3 class="main-title">Lựa Chọn Quyền Riêng Tư Của Bạn</h3>
-
+    <div class="article-shell">
+        <div class="container">
+            <article class="article-body" style="max-width:900px;margin:0 auto;">
                 <section class="section">
                     <p><em>Ngày hiệu lực: 01/08/2026 &nbsp;|&nbsp; Cập nhật lần cuối: 17/08/2026</em></p>
 
@@ -30,7 +32,7 @@
                         <li>Tên đăng nhập, số điện thoại, email — trong phần <em>Quản lý tài khoản</em>.</li>
                         <li>Lịch sử giao dịch nạp tiền — trong phần <em>Lịch sử nạp thẻ</em>.</li>
                     </ul>
-                    <p><strong>Để yêu cầu bản sao toàn bộ dữ liệu:</strong> gửi email đến <strong>support@tinhtrongthienha.vn</strong> với tiêu đề <em>"Yêu cầu truy cập dữ liệu cá nhân"</em>. Chúng tôi sẽ phản hồi trong vòng <strong>30 ngày làm việc</strong>.</p>
+                    <p><strong>Để yêu cầu bản sao toàn bộ dữ liệu:</strong> gửi email đến <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong> với tiêu đề <em>"Yêu cầu truy cập dữ liệu cá nhân"</em>. Chúng tôi sẽ phản hồi trong vòng <strong>30 ngày làm việc</strong>.</p>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
 
@@ -41,7 +43,7 @@
                         <li>Chỉnh sửa họ tên, email, mật khẩu, thông tin cá nhân.</li>
                         <li>Lưu thay đổi.</li>
                     </ul>
-                    <p>Nếu bạn không thể tự chỉnh sửa hoặc cần hỗ trợ, liên hệ: <strong>support@tinhtrongthienha.vn</strong>.</p>
+                    <p>Nếu bạn không thể tự chỉnh sửa hoặc cần hỗ trợ, liên hệ: <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong>.</p>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
 
@@ -56,7 +58,7 @@
                     <ol>
                         <li>Đăng nhập vào tài khoản.</li>
                         <li>Vào <em>Quản lý tài khoản → Xóa tài khoản</em> (nếu có).</li>
-                        <li>Hoặc gửi email đến <strong>support@tinhtrongthienha.vn</strong> với tiêu đề <em>"Yêu cầu xóa tài khoản"</em>, kèm theo username và số điện thoại đã đăng ký để xác minh danh tính.</li>
+                        <li>Hoặc gửi email đến <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong> với tiêu đề <em>"Yêu cầu xóa tài khoản"</em>, kèm theo username và số điện thoại đã đăng ký để xác minh danh tính.</li>
                     </ol>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
@@ -65,7 +67,7 @@
                     <p>Bạn có thể từ chối nhận thông tin quảng cáo, khuyến mãi và thông báo sự kiện:</p>
                     <ul>
                         <li><strong>Thông báo đẩy (Push Notification):</strong> vào <em>Cài đặt điện thoại → Ứng dụng → Tống Liêu Kỳ Truyện → Thông báo</em> → tắt thông báo.</li>
-                        <li><strong>Email marketing:</strong> nhấn liên kết <em>"Hủy đăng ký"</em> ở cuối mỗi email, hoặc gửi yêu cầu đến <strong>support@tinhtrongthienha.vn</strong>.</li>
+                        <li><strong>Email marketing:</strong> nhấn liên kết <em>"Hủy đăng ký"</em> ở cuối mỗi email, hoặc gửi yêu cầu đến <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong>.</li>
                         <li><strong>Tin nhắn Zalo:</strong> chặn hoặc hủy theo dõi trang Zalo OA của Tống Liêu Kỳ Truyện.</li>
                     </ul>
                     <p>Lưu ý: Hủy đăng ký marketing <strong>không ảnh hưởng</strong> đến thông báo hệ thống quan trọng (bảo trì server, thay đổi tài khoản, xác minh giao dịch).</p>
@@ -75,7 +77,7 @@
                     <h2>5. TỪ CHỐI PHÂN TÍCH DỮ LIỆU (ANALYTICS OPT-OUT)</h2>
                     <p>Chúng tôi sử dụng dữ liệu sử dụng ẩn danh để cải thiện trải nghiệm game. Nếu bạn không muốn tham gia:</p>
                     <ul>
-                        <li>Gửi email đến <strong>support@tinhtrongthienha.vn</strong> với tiêu đề <em>"Từ chối phân tích dữ liệu"</em>.</li>
+                        <li>Gửi email đến <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong> với tiêu đề <em>"Từ chối phân tích dữ liệu"</em>.</li>
                         <li>Bao gồm username và lý do để chúng tôi xử lý chính xác.</li>
                     </ul>
                     <p>Chúng tôi sẽ đánh dấu tài khoản của bạn để loại trừ khỏi các báo cáo phân tích trong vòng <strong>15 ngày làm việc</strong>.</p>
@@ -89,7 +91,7 @@
                         <li>Lịch sử giao dịch.</li>
                         <li>Dữ liệu nhân vật trong game (nếu có thể xuất).</li>
                     </ul>
-                    <p>Gửi yêu cầu đến <strong>support@tinhtrongthienha.vn</strong> với tiêu đề <em>"Yêu cầu xuất dữ liệu"</em>. Thời gian xử lý: tối đa <strong>30 ngày làm việc</strong>.</p>
+                    <p>Gửi yêu cầu đến <strong>{{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</strong> với tiêu đề <em>"Yêu cầu xuất dữ liệu"</em>. Thời gian xử lý: tối đa <strong>30 ngày làm việc</strong>.</p>
 
                     <hr style="margin:1.5em 0; opacity:.3;">
 
@@ -139,7 +141,7 @@
                     <h2>9. LIÊN HỆ HỖ TRỢ QUYỀN RIÊNG TƯ</h2>
                     <p>Mọi yêu cầu liên quan đến quyền riêng tư, vui lòng liên hệ:</p>
                     <ul>
-                        <li><strong>Email:</strong> support@tinhtrongthienha.vn</li>
+                        <li><strong>Email:</strong> {{ \App\Models\Setting::get('contact_email') ?: ('support@' . request()->getHost()) }}</li>
                         <li><strong>Tiêu đề email:</strong> Ghi rõ loại yêu cầu (ví dụ: "Yêu cầu xóa tài khoản" / "Yêu cầu truy cập dữ liệu")</li>
                         <li><strong>Thông tin cần cung cấp:</strong> Username trong game, số điện thoại đã đăng ký (để xác minh danh tính)</li>
                         <li><strong>Địa chỉ công ty:</strong> LOHIGAME CO., LTD — 139/9 Năm Châu, Phường Bảy Hiền, TP. Hồ Chí Minh, Việt Nam</li>
@@ -148,10 +150,7 @@
 
                     <p style="margin-top:2em; opacity:.6; font-size:13px;">© 2026 LOHIGAME CO., LTD. Bảo lưu mọi quyền. &nbsp;|&nbsp; Xem thêm: <a href="{{ url('/privacy-policy') }}" style="color:inherit;text-decoration:underline;">Chính Sách Quyền Riêng Tư</a></p>
                 </section>
-            </main>
+            </article>
         </div>
     </div>
-</div>
-
-<div class="footer-detail"></div>
 @endsection

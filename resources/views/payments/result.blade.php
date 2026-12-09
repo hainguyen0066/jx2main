@@ -6,16 +6,25 @@
     KPoint chỉ được cộng bởi IPN; trang này có thể hiện trước khi IPN tới → khi cổng báo
     thành công mà deposit chưa "completed" thì hiện trạng thái "đang xác nhận".
 --}}
-@extends('layouts.frontend')
+@extends('layouts.jx2', ['jx2Page' => 'payment'])
 
-@section('title', 'Kết quả nạp KPoint - ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
-@section('body-class', 'bg-detail')
+@section('title', 'Kết quả nạp KPoint — ' . \App\Models\Setting::get('site_name', 'Tống Liêu Kỳ Truyện'))
 
 @section('content')
-    <div class="logo-mb pc"><img src="{{ asset('frontend/assets/images/logo-large.png') }}"></div>
-    <div class="label18"><img src="{{ asset('frontend/assets/images/label18.png') }}"></div>
-
-    <div class="title"><h3>KẾT QUẢ NẠP KPOINT</h3></div>
+    <section class="page-masthead">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="{{ route('home') }}">Trang chủ</a>
+                <span data-icon="chevron"></span>
+                <a href="{{ route('deposit.create') }}">Nạp thẻ</a>
+                <span data-icon="chevron"></span>
+                <span>Kết quả nạp KPoint</span>
+            </div>
+            <span class="eyebrow">TRUNG TÂM GIAO DỊCH</span>
+            <h1>Kết quả nạp KPoint</h1>
+        </div>
+    </section>
+    <section class="payment-section container">
 
     @php
         $credited = $deposit && $deposit->status === 'completed';
@@ -102,7 +111,7 @@
         </div>
     @endif
 
-    <div class="footer-detail"></div>
+    </section>
 @endsection
 
 @if ($state === 'pending' && $deposit?->gateway_transaction_id && auth()->check() && (int) auth()->id() === (int) $deposit->user_id)
